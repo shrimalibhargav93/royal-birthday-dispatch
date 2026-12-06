@@ -1,0 +1,55 @@
+/* Design tokens. Change a value here and it changes everywhere. */
+:root {
+  /* Palette (the five brief colours; each has one job) */
+  --bg: #29151d; /* page background */
+  --burgundy: #542b39; /* text on ivory paper, wax seal */
+  --gold: #d8bd83; /* borders, dividers, primary button, progress */
+  --ivory: #f5ebdd; /* paper cards, text on dark */
+  --rose: #a77b7e; /* secondary text on dark, small ornaments */
+
+  /* Semantic roles. Contrast ratios (computed):
+     ivory on bg 14.6, gold on bg 9.5, rose on bg 4.7, burgundy on ivory 10.0.
+     Rose on ivory is only 3.1 and gold on ivory is 1.6, so neither is ever used
+     for text on paper. */
+  --text-on-dark: var(--ivory);
+  --text-muted-on-dark: var(--rose);
+  --text-on-paper: var(--burgundy);
+  --accent: var(--gold);
+
+  /* Type */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Cinzel', Georgia, 'Times New Roman', serif;
+
+  --text-body: 1rem; /* 16px: never smaller for body copy on phones */
+  --text-small: 0.875rem;
+  --text-label: 0.75rem;
+  --text-title: clamp(1.75rem, 7vw, 2.25rem);
+
+  /* Spacing: 4px base scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape and depth */
+  --radius: 4px;
+  --border-gold: 1px solid var(--gold);
+  --shadow-card: 0 10px 30px rgba(14, 6, 10, 0.5);
+
+  /* Layout */
+  --column: 480px; /* phone-first column, centred on larger screens */
+  --gutter: 20px;
+  --tap: 48px; /* minimum touch target */
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-screen: 350ms;
+  --dur-slow: 600ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

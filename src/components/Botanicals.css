@@ -1,0 +1,141 @@
+/* Flowers and feathers around the envelope.
+   Each layer fills the stage (the envelope's box). A picture is placed by the point it
+   is anchored at: left/top give that point as a percentage of the stage, and
+   transform-origin makes the picture turn around the same point (so a feather turns on
+   its quill, not on its middle). Widths are a percentage of the stage width too. */
+
+.botanicals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.botanicals--back {
+  z-index: 0; /* below the envelope (z-index 1) */
+}
+
+.botanicals--front {
+  z-index: 2; /* above the envelope */
+}
+
+.botanicals--petals {
+  z-index: 0;
+}
+
+.botanical {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  /* anchor: the point (--ax, --ay) of the picture, as a fraction of its own box,
+     is put at (--x, --y) of the stage */
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  transform-origin: calc(var(--ax) * 100%) calc(var(--ay) * 100%);
+  translate: calc(var(--ax) * -100%) calc(var(--ay) * -100%);
+  rotate: var(--r, 0deg);
+}
+
+/* ---------- Feathers: quills tucked behind the upper corners ---------- */
+
+.botanical--feather-a {
+  --x: 22%;
+  --y: 19%;
+  --w: 26%;
+  --ax: 0.25;
+  --ay: 0.96;
+  --r: -17deg;
+  filter: drop-shadow(1px 3px 3px rgba(14, 6, 10, 0.5));
+}
+
+.botanical--feather-b {
+  --x: 81%;
+  --y: 15%;
+  --w: 22%;
+  --ax: 0.41;
+  --ay: 0.95;
+  --r: 27deg;
+  filter: drop-shadow(1px 3px 3px rgba(14, 6, 10, 0.5));
+}
+
+/* ---------- Baby's breath: only where it is seen against the velvet ---------- */
+
+.botanical--gyp-a {
+  --x: 7%;
+  --y: 97%;
+  --w: 36%;
+  --ax: 0.13;
+  --ay: 0.97;
+  --r: 38deg;
+  filter: drop-shadow(1px 2px 2px rgba(14, 6, 10, 0.45));
+}
+
+/* ---------- Carnations: over the lower corners, different sizes and angles ---------- */
+
+.botanical--carnation-a {
+  --x: 9%;
+  --y: 91%;
+  --w: 21%; /* was 25%: a little smaller, so the envelope stays the largest thing here */
+  --ax: 0.5;
+  --ay: 0.45;
+  --r: 38deg;
+  filter: drop-shadow(2px 5px 5px rgba(14, 6, 10, 0.55));
+}
+
+.botanical--carnation-b {
+  --x: 93%;
+  --y: 104%;
+  --w: 19%;
+  --ax: 0.5;
+  --ay: 0.45;
+  --r: -24deg;
+  filter: drop-shadow(2px 4px 4px rgba(14, 6, 10, 0.55));
+}
+
+/* ---------- Loose petals, on the velvet ---------- */
+
+.botanical--petal-a {
+  --x: 3%;
+  --y: 128%;
+  --w: 9%;
+  --ax: 0.5;
+  --ay: 0.5;
+  --r: 24deg;
+  filter: drop-shadow(1px 2px 2px rgba(14, 6, 10, 0.5));
+}
+
+.botanical--petal-b {
+  --x: 5%;
+  --y: 150%;
+  --w: 7%;
+  --ax: 0.5;
+  --ay: 0.5;
+  --r: -52deg;
+  filter: drop-shadow(1px 2px 2px rgba(14, 6, 10, 0.5));
+}
+
+.botanical--petal-c {
+  --x: 95%;
+  --y: 132%;
+  --w: 8%;
+  --ax: 0.5;
+  --ay: 0.5;
+  --r: 141deg;
+  filter: drop-shadow(1px 2px 2px rgba(14, 6, 10, 0.5));
+}
+
+/* Short phones: less room between the heading and the envelope, so the feathers are
+   smaller (they must never reach the heading text above) */
+@media (max-height: 800px) {
+  .botanical--feather-a {
+    --y: 22%;
+    --w: 20%;
+  }
+  .botanical--feather-b {
+    --y: 18%;
+    --w: 17%;
+  }
+}

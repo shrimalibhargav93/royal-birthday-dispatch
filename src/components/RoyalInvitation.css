@@ -1,0 +1,780 @@
+/* Screen 1: The Royal Invitation.
+   A sealed envelope under soft light, framed like a printed invitation card.
+   One light source for everything: top left. Shadows fall down and to the right. */
+
+.invitation {
+  /* Paper grain: fine speckle in the burgundy tone, laid over the paper colours.
+     (Inline SVG noise: a few hundred bytes, no image file.) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .17 0 0 0 0 .22 0 0 0 .28 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Fine diamond lattice for the envelope lining. #D8BD83 is the --gold token
+     (a CSS variable can't be used inside an inline image). */
+  --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 0 14 7 7 14 0 7Z' fill='none' stroke='%23D8BD83' stroke-opacity='.22' stroke-width='.7'/%3E%3C/svg%3E");
+  --ink: 14, 6, 10; /* shadow colour (the theme's --shadow-card colour), as r, g, b */
+
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  /* Nothing in the opening animation (the flap swings towards you, the letter grows)
+     may ever make the page scroll sideways. `clip` (unlike `hidden`) leaves the
+     vertical direction alone, so the crest can still sit on the frame line. */
+  overflow-x: clip;
+}
+
+/* ---------- Velvet backdrop ----------
+   Fixed behind everything. The photo is nearly black, so it is blended onto the page's
+   own dark burgundy with "screen": the folds light up, the shadows stay burgundy. */
+
+.invitation-velvet {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  isolation: isolate;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.invitation-velvet__cloth {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/velvet.webp') center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+/* As the letter comes forward the velvet clears, so the next screen (which has a plain
+   background) arrives without a sudden change behind it */
+.invitation-velvet[data-state='opening'] {
+  animation: velvet-clear 440ms ease-in-out 1280ms forwards;
+}
+
+/* Lamplight: the letter comes forward into a warm pool of light while the edges of the
+   room go darker, so it is the one bright thing on the screen. Its colours are written
+   out in full (the screen's own shadow colour is not in scope out here). */
+.invitation-velvet__spot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 62% 36% at 50% 47%, rgba(216, 189, 131, 0.17), rgba(216, 189, 131, 0.05) 48%, transparent 74%),
+    radial-gradient(ellipse 88% 66% at 50% 47%, transparent 32%, rgba(14, 6, 10, 0.6) 100%);
+}
+
+.invitation-velvet[data-state='opening'] .invitation-velvet__spot {
+  animation: spot-in 700ms ease-out 760ms forwards;
+}
+
+@keyframes spot-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes velvet-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Darker towards the edges, so the eye settles on the middle */
+.invitation-velvet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 70% at 50% 42%, transparent 30%, rgba(var(--ink), 0.62) 100%);
+}
+
+/* ---------- Frame ---------- */
+
+.invitation__frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  pointer-events: none;
+  /* A gap in the top line where the crest sits (a hole in the frame, so the velvet shows
+     through, instead of an opaque patch behind the crest) */
+  /* (the first layer is drawn 20px larger than the frame, so the corner diamonds,
+     which poke outside it, are not cut off) */
+  -webkit-mask: linear-gradient(#000 0 0) -20px -20px / calc(100% + 40px) calc(100% + 40px) no-repeat,
+    linear-gradient(#000 0 0) 50% -8px / 84px 16px no-repeat;
+  -webkit-mask-clip: no-clip;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) -20px -20px / calc(100% + 40px) calc(100% + 40px) no-repeat,
+    linear-gradient(#000 0 0) 50% -8px / 84px 16px no-repeat;
+  mask-clip: no-clip;
+  mask-composite: exclude;
+}
+
+.invitation__frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+/* A small diamond on each corner of the frame */
+.invitation__frame i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  opacity: 0.85;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.invitation__frame i:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.invitation__frame i:nth-child(2) {
+  left: 100%;
+  top: 0;
+}
+.invitation__frame i:nth-child(3) {
+  left: 0;
+  top: 100%;
+}
+.invitation__frame i:nth-child(4) {
+  left: 100%;
+  top: 100%;
+}
+
+.invitation__inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--space-4) var(--space-5);
+}
+
+/* ---------- Letterhead ---------- */
+
+.invitation__letterhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The crest sits on the frame line and breaks it, like a nameplate */
+.invitation__crest {
+  box-sizing: content-box;
+  padding: 0 12px;
+  color: var(--gold);
+  transform: translateY(-50%);
+  margin-bottom: -11px;
+}
+
+.invitation__eyebrow {
+  margin-top: var(--space-3);
+  font-size: clamp(0.625rem, 3vw, 0.6875rem);
+  letter-spacing: 0.18em;
+  line-height: 1.5;
+  color: var(--gold);
+  text-wrap: balance; /* if it must wrap on a very narrow phone, both lines match */
+}
+
+/* margin-block: auto centres this group in the space left over, and collapses to
+   nothing when the screen is short, so nothing is ever pushed out of reach. */
+.invitation__body {
+  width: 100%;
+  margin-block: auto;
+  padding-block: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Stage: the envelope's surroundings ---------- */
+
+.invitation__stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  /* Room above the envelope for the feathers */
+  margin-top: clamp(0px, 4.6vh, 44px);
+  /* Laid down slightly askew, not set square like a diagram */
+  transform: rotate(-2deg);
+}
+
+/* A soft pool of light on the table */
+.invitation__stage::before {
+  content: '';
+  position: absolute;
+  inset: -24% -9%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--burgundy) 78%, transparent) 0%,
+    color-mix(in srgb, var(--burgundy) 34%, transparent) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* The envelope's shadow on the table */
+.invitation__stage::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 4%;
+  bottom: -14px;
+  height: 30px;
+  background: radial-gradient(closest-side, rgba(var(--ink), 0.7), transparent);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ---------- Envelope ---------- */
+
+.envelope {
+  --notch: 56%; /* where the top flap's point (and the seal) sits, from the top */
+  --bnotch: 40%; /* where the bottom flap's point sits, from the top */
+  --seal: 84px;
+
+  /* Paper tones, all from the ivory: lit, middle, and in shade */
+  --paper-hi: var(--ivory);
+  --paper-mid: color-mix(in srgb, var(--ivory) 95%, var(--rose));
+  --paper-lo: color-mix(in srgb, var(--ivory) 87%, var(--rose));
+
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  perspective: 1100px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.envelope > * {
+  position: absolute;
+}
+
+/* Back of the envelope. You only see it once the flap lifts: burgundy lining with a
+   fine gold lattice, darker towards the top where the flap shades it. */
+.envelope__lining {
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(var(--ink), 0.3), rgba(var(--ink), 0) 58%),
+    var(--lattice),
+    var(--burgundy);
+}
+
+/* The letter waits inside, behind the front of the envelope. Its paper and writing are in
+   LetterSheet.css. It is laid out at its FINAL size (--lw, --lh: set by RoyalInvitation.jsx)
+   and shrunk by --rs while it is tucked in, so it only ever scales up as far as 1 and
+   never goes blurry. */
+.envelope__letter {
+  z-index: 1;
+  left: calc(50% - var(--lw, 334px) / 2);
+  top: calc(50% - var(--lh, 236px) / 2);
+  scale: var(--rs, 0.75);
+}
+
+/* The letter's shadow on whatever is behind it. Invisible while the letter is tucked in;
+   it grows and moves away from the letter as the letter is lifted (see Opening below). */
+.envelope__letter-shadow {
+  z-index: 1;
+  left: calc(50% - var(--lw, 334px) / 2);
+  top: calc(50% - var(--lh, 236px) / 2);
+  width: var(--lw, 334px);
+  height: var(--lh, 236px);
+  background: rgba(var(--ink), 0.7);
+  filter: blur(12px);
+  opacity: 0;
+  scale: var(--rs, 0.75);
+  pointer-events: none;
+}
+
+/* Where the letter goes into the envelope it is in shade, getting darker deeper in.
+   Only the open mouth (the V between the side flaps) is covered, and it sits behind the
+   front panels, so it only ever shows once the top flap has lifted. */
+.envelope__pocket {
+  z-index: 1;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% var(--notch));
+  background: linear-gradient(180deg, transparent 12%, rgba(var(--ink), 0.2) 60%, rgba(var(--ink), 0.5) 100%);
+  pointer-events: none;
+}
+
+/* The three front panels. Each wrapper casts a soft shadow onto whatever is beneath it
+   (the shadow can't live on the shape itself, because clipping would cut it off). */
+.envelope__panel {
+  inset: 0;
+  z-index: 2;
+  filter: drop-shadow(1px 2px 3px rgba(var(--ink), 0.4));
+  pointer-events: none;
+}
+
+.envelope__panel--bottom {
+  z-index: 3;
+}
+
+.envelope__shape {
+  position: absolute;
+  inset: 0;
+}
+
+/* Side flaps: lit on the left, a little in shade on the right */
+.envelope__panel--left .envelope__shape {
+  clip-path: polygon(0 0, 0 100%, 50% var(--notch));
+  background: var(--grain), linear-gradient(115deg, var(--paper-hi), var(--paper-mid));
+}
+
+.envelope__panel--right .envelope__shape {
+  clip-path: polygon(100% 0, 100% 100%, 50% var(--notch));
+  background: var(--grain), linear-gradient(245deg, var(--paper-lo), var(--paper-mid));
+}
+
+/* The bottom flap folds up over both sides */
+.envelope__panel--bottom .envelope__shape {
+  clip-path: polygon(0 100%, 100% 100%, 50% var(--bnotch));
+  background: var(--grain), linear-gradient(180deg, var(--paper-mid), var(--paper-hi) 58%, var(--paper-mid));
+}
+
+/* A sliver of light on the left edge, a sliver of shade on the right and bottom:
+   the thickness of the paper. (No line along the top, which stays open when the flap lifts.) */
+.envelope__rim {
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset -1px 0 0 color-mix(in srgb, var(--burgundy) 22%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--burgundy) 28%, transparent);
+}
+
+.envelope__for {
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-on-paper);
+}
+
+/* The top flap. It swings open around its top edge, so it has two faces. */
+.envelope__flap {
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--notch);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.envelope__flap-face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.envelope__flap-face--outer {
+  filter: drop-shadow(1px 3px 4px rgba(var(--ink), 0.42));
+}
+
+.envelope__flap-face--inner {
+  transform: rotateX(180deg);
+}
+
+.envelope__flap-face--outer .envelope__shape {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--grain), linear-gradient(165deg, var(--paper-hi) 0%, var(--paper-mid) 58%, var(--paper-lo) 100%);
+}
+
+/* The underside is turned over (rotateX 180) before the whole flap swings open, which
+   flips it a second time. So its triangle is drawn point-up here, and ends up with its
+   wide edge on the hinge and its point at the far end, like a real opened flap. */
+.envelope__flap-face--inner .envelope__shape {
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  /* Carries on from the body's lining across the fold: the same shade at the hinge (the
+     crease is the darkest part) fading away from it, and the lattice laid out from the
+     hinge so its diamonds meet the body's exactly, mirrored. */
+  background:
+    linear-gradient(0deg, rgba(var(--ink), 0.3), rgba(var(--ink), 0) 100%),
+    var(--lattice) 0 100% / 14px 14px,
+    var(--burgundy);
+}
+
+.envelope__flap-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+
+/* Gilded edge on the two slanted sides, with a fine keyline just inside */
+.envelope__gild,
+.envelope__keyline {
+  stroke: var(--gold);
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.envelope__gild {
+  stroke-width: 1.6;
+}
+.envelope__keyline {
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.envelope__seal {
+  z-index: 6;
+  left: 50%;
+  top: var(--notch);
+  width: var(--seal);
+  height: var(--seal);
+  translate: -50% -50%; /* separate from `transform`, so animations don't fight it */
+}
+
+/* ---------- Title, teaser and button ---------- */
+
+.invitation__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-7);
+  line-height: 1;
+}
+
+.invitation__title-lead {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+
+.invitation__title-main {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.75rem, 13.5vw, 3.5rem);
+  letter-spacing: 0.005em;
+  color: var(--text-on-dark);
+}
+
+.invitation__ornament {
+  margin-top: var(--space-4);
+}
+
+.invitation__teaser {
+  max-width: 16em;
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.35;
+  text-wrap: balance; /* even line lengths, so "Ladyship." is never left alone */
+  color: var(--text-on-dark);
+}
+
+/* The button is a small piece of the same stationery: ivory card, double gold keyline,
+   a diamond either side of the label. Still clearly a button: solid, raised, 56px tall. */
+.invitation__cta {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  min-height: 56px;
+  padding: 0 36px; /* room for the diamonds either side of the label */
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  background: var(--grain), linear-gradient(180deg, var(--ivory), color-mix(in srgb, var(--ivory) 90%, var(--rose)));
+  box-shadow:
+    inset 0 0 0 3px var(--ivory),
+    inset 0 0 0 4px color-mix(in srgb, var(--gold) 80%, transparent),
+    0 8px 18px rgba(var(--ink), 0.5);
+  color: var(--text-on-paper);
+  font-family: var(--font-label);
+  /* Cinzel is wide. The size eases down on narrow phones so the label stays on one line
+     (and if it ever still doesn't fit, it wraps evenly rather than leaving a lone word). */
+  font-size: clamp(0.6875rem, 3.3vw, 0.8125rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-base) var(--ease);
+}
+
+.invitation__cta::before,
+.invitation__cta::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--burgundy);
+  transform: rotate(45deg);
+}
+.invitation__cta::before {
+  left: 16px;
+}
+.invitation__cta::after {
+  right: 16px;
+}
+
+@media (hover: hover) {
+  .invitation__cta:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 3px var(--ivory),
+      inset 0 0 0 4px var(--gold),
+      0 11px 22px rgba(var(--ink), 0.55);
+  }
+}
+
+.invitation__cta:active {
+  transform: translateY(1px);
+}
+
+/* ---------- Idle: the seal breathes, very gently, to say "tap me" ---------- */
+
+.invitation[data-state='closed'] .envelope__seal {
+  animation: seal-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes seal-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+/* ---------- Opening ----------
+   Everything below is timed from the tap (ms). RoyalInvitation.jsx moves on at 1650.
+
+   100 to 620     the whole arrangement settles ~44px lower, so the open flap clears the
+                  letterhead
+   0 to 150       the wax cracks along one jagged line (see WaxSeal.css)
+   150 to 700     the flap swings open, taking the top half of the seal with it; chunks
+                  of wax drop out of the break; the lower half stays on the paper
+   180 to 480     the heading, teaser and button leave (the crest, the letterhead name
+                  and the frame stay: it is the same room)
+   330 to 830     the letter slides up out of the envelope. The front of the envelope
+                  stays IN FRONT of its lower part the whole time
+   700 to 1120    the empty envelope falls away, with its flowers; the letter waits
+   760 to 1460    lamplight gathers; the letter comes forward to the middle of the
+                  screen, grows to its full size and settles almost level
+   880 to 1300    the page's own crest and letterhead dim to a third, so the letter's
+                  letterhead is the one you read
+   1650           next screen
+
+   The numbers the letter needs for its trip (--lx --ly --lr) and the distance the
+   envelope falls (--drop) are measured by RoyalInvitation.jsx when it is tapped. The
+   values after the commas are sensible fallbacks. */
+
+.invitation[data-state='opening'] .invitation__stage {
+  animation: stage-dolly 520ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+}
+
+@keyframes stage-dolly {
+  to {
+    translate: 0 var(--dolly, 44px);
+  }
+}
+
+.invitation[data-state='opening'] .envelope__flap {
+  animation:
+    flap-open 550ms cubic-bezier(0.4, 0.05, 0.25, 1) 150ms both,
+    flap-layer 1ms steps(1, end) 400ms forwards,
+    drop-away-move 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
+}
+
+.invitation[data-state='opening'] .envelope__flap-face {
+  animation: fade-away 420ms linear 700ms forwards;
+}
+
+.invitation[data-state='opening'] .envelope__letter {
+  animation: letter-flight 1130ms linear 330ms both;
+  will-change: transform;
+}
+
+.invitation[data-state='opening'] .envelope__letter-shadow {
+  animation: letter-shadow-flight 1130ms linear 330ms both;
+  will-change: transform, opacity;
+}
+
+.invitation[data-state='opening'] .envelope__lining,
+.invitation[data-state='opening'] .envelope__pocket,
+.invitation[data-state='opening'] .envelope__panel,
+.invitation[data-state='opening'] .envelope__rim,
+.invitation[data-state='opening'] .envelope__for,
+.invitation[data-state='opening'] .botanicals {
+  animation: drop-away 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
+}
+
+/* The lower half of the seal is stuck to the paper, so it falls with the envelope */
+.invitation[data-state='opening'] .envelope__seal {
+  animation: seal-drop-away 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
+}
+
+.invitation[data-state='opening'] .invitation__stage::after {
+  animation: fade-away 420ms linear 700ms forwards;
+}
+
+.invitation[data-state='opening'] .invitation__letterhead {
+  animation: letterhead-dim 420ms ease-in-out 880ms forwards;
+}
+
+@keyframes letterhead-dim {
+  to {
+    opacity: 0.33;
+  }
+}
+
+.invitation[data-state='opening'] .invitation__title,
+.invitation[data-state='opening'] .invitation__ornament,
+.invitation[data-state='opening'] .invitation__teaser,
+.invitation[data-state='opening'] .invitation__cta {
+  animation: text-away 300ms ease-in 180ms forwards;
+}
+
+/* Flap: swings up and over, edge-on at 90 degrees, then lies open behind the letter */
+@keyframes flap-open {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+
+/* Once the flap is past upright it must be behind the letter, not in front of it */
+@keyframes flap-layer {
+  from {
+    z-index: 5;
+  }
+  to {
+    z-index: 0;
+  }
+}
+
+/* The letter's whole trip, in three parts:
+     0 to 44%    slides up out of the envelope (tilting a little, as paper does). It stops
+                 with its lower part still inside, behind the front of the envelope.
+     44 to 66%   waits there while the envelope falls away beneath it.
+     66 to 100%  comes forward to the middle of the screen, grows and settles. */
+@keyframes letter-flight {
+  0% {
+    translate: 0 0;
+    scale: var(--rs, 0.75);
+    rotate: 0deg;
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  44% {
+    translate: 0 calc(var(--rise, 92px) * -1);
+    scale: calc(var(--rs, 0.75) * 1.081);
+    rotate: -1.2deg;
+    transform: rotateX(-3deg);
+    animation-timing-function: linear;
+  }
+  66% {
+    translate: 0 calc(var(--rise, 92px) * -1);
+    scale: calc(var(--rs, 0.75) * 1.105);
+    rotate: -1.2deg;
+    transform: rotateX(-3deg);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.25, 1);
+  }
+  100% {
+    translate: var(--lx, 0px) var(--ly, 0px);
+    scale: 1;
+    rotate: var(--lr, 1.2deg);
+    transform: rotateX(0deg);
+  }
+}
+
+/* Its shadow follows the same path, but lies further below and to the right the higher
+   the letter is lifted: that distance is what makes the letter look like it has depth. */
+@keyframes letter-shadow-flight {
+  0% {
+    translate: 0 0;
+    scale: var(--rs, 0.75);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  44% {
+    translate: 4px calc(var(--rise, 92px) * -1 + 10px);
+    scale: calc(var(--rs, 0.75) * 1.081);
+    opacity: 0.6;
+    animation-timing-function: linear;
+  }
+  66% {
+    translate: 4px calc(var(--rise, 92px) * -1 + 10px);
+    scale: calc(var(--rs, 0.75) * 1.105);
+    opacity: 0.6;
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.25, 1);
+  }
+  100% {
+    translate: calc(var(--lx, 0px) + 8px) calc(var(--ly, 0px) + 30px);
+    scale: 0.97;
+    opacity: 0.8;
+  }
+}
+
+/* The envelope is pulled down and away, so the letter is uncovered (never seen through
+   a half-transparent envelope). It only fades once it is mostly gone. */
+@keyframes drop-away {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 var(--drop, 190px);
+    opacity: 0;
+  }
+}
+
+@keyframes drop-away-move {
+  to {
+    translate: 0 var(--drop, 190px);
+  }
+}
+
+/* (the seal is centred with its own `translate`, so it falls by adding to that) */
+@keyframes seal-drop-away {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    translate: -50% calc(-50% + var(--drop, 190px));
+    opacity: 0;
+  }
+}
+
+@keyframes fade-away {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes text-away {
+  to {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}

@@ -1,0 +1,43 @@
+/* Only transform and opacity are animated, so it stays smooth on mid-range phones. */
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes screen-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.screen-enter {
+  animation: screen-enter var(--dur-screen) var(--ease) both;
+}
+
+/* Reduced motion: no movement anywhere. Screens still fade in gently.
+   Every animation added later is covered by the blanket rule below. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .screen-enter {
+    animation-name: screen-fade;
+    animation-duration: var(--dur-base) !important;
+  }
+}

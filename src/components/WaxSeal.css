@@ -1,0 +1,132 @@
+/* Wax seal. Every colour is a shade of the theme's burgundy, so it follows the tokens.
+   Light comes from the top left throughout the whole screen. */
+
+.wax-seal {
+  /* Fallback hex first, for browsers without color-mix (the second line replaces it) */
+  --wax-light: #c9a9a0;
+  --wax-light: color-mix(in srgb, var(--ivory) 45%, var(--rose));
+  --wax-hi: #7d535c;
+  --wax-hi: color-mix(in srgb, var(--burgundy) 62%, var(--rose));
+  --wax-mid: var(--burgundy);
+  --wax-lo: #3e202b;
+  --wax-lo: color-mix(in srgb, var(--burgundy) 55%, var(--bg));
+  --wax-deep: #2d1721;
+  --wax-deep: color-mix(in srgb, var(--burgundy) 20%, var(--bg));
+  /* The inside of wax is paler and matte compared with its glossy skin */
+  --wax-fracture: #8e6369;
+  --wax-fracture: color-mix(in srgb, var(--rose) 70%, var(--burgundy));
+
+  position: relative;
+  display: block;
+  /* A tight contact shadow plus a soft one: the wax sits on the paper, not above it */
+  filter: drop-shadow(0 1.5px 1px rgba(14, 6, 10, 0.55)) drop-shadow(0 5px 6px rgba(14, 6, 10, 0.32));
+}
+
+.wax-seal__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.wax-seal__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wax-stop--light {
+  stop-color: var(--wax-light);
+}
+.wax-stop--hi {
+  stop-color: var(--wax-hi);
+}
+.wax-stop--mid {
+  stop-color: var(--wax-mid);
+}
+.wax-stop--lo {
+  stop-color: var(--wax-lo);
+}
+.wax-stop--deep {
+  stop-color: var(--wax-deep);
+}
+
+/* The embossed crown: a dark copy offset down-right and a light copy offset up-left,
+   sitting just under the crown itself, makes it look pressed up out of the wax. */
+.wax-seal__emboss-shadow {
+  fill: var(--wax-deep);
+  opacity: 0.8;
+}
+.wax-seal__emboss-light {
+  fill: var(--wax-light);
+  opacity: 0.55;
+}
+
+/* ---------- Breaking ----------
+   One crack, one jagged line (see WaxSeal.jsx). The upper half is a separate seal that
+   sits on the flap and goes up with it. The lower half stays on the paper. Chunks fall
+   out of the break, and a few crumbs spring from it. */
+
+/* The fresh break: a pale matte band with a thin shadow beneath it. It is drawn on
+   (like a crack running across) in the first 150ms, so the wax visibly splits before
+   the flap starts to lift. */
+.wax-seal__fracture {
+  fill: none;
+  stroke: var(--wax-fracture);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.wax-seal__fracture-shade {
+  fill: none;
+  stroke: var(--wax-deep);
+  stroke-opacity: 0.75;
+  stroke-width: 3.8;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.wax-seal--breaking .wax-seal__lower .wax-seal__fracture,
+.wax-seal--breaking .wax-seal__lower .wax-seal__fracture-shade,
+.wax-seal--upper .wax-seal__fracture,
+.wax-seal--upper .wax-seal__fracture-shade {
+  animation: fracture-draw 150ms ease-out forwards;
+}
+
+@keyframes fracture-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The upper half sits on the flap, at the point of the flap */
+.envelope__seal-upper {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: var(--seal);
+  height: var(--seal);
+  translate: -50% -50%;
+  filter: drop-shadow(0 1.5px 1px rgba(14, 6, 10, 0.5)) drop-shadow(0 4px 5px rgba(14, 6, 10, 0.28));
+  pointer-events: none;
+}
+
+.wax-seal__lower {
+  position: absolute;
+  inset: 0;
+}
+
+/* The lower half settles a hair, as wax does when the weight above it is gone */
+.wax-seal--breaking .wax-seal__lower {
+  transform-origin: 50% 80%;
+  animation: lower-settle 300ms cubic-bezier(0.3, 0.7, 0.3, 1) 140ms both;
+}
+
+@keyframes lower-settle {
+  to {
+    transform: translateY(1.2px) rotate(0.6deg);
+  }
+}
