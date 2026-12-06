@@ -36,7 +36,7 @@ export default function PrivilegeTicket({ item, numeral, Icon, claimed, onClaim 
           type="button"
           className="privileges__btn"
           aria-pressed={claimed}
-          aria-label={`${claimed ? 'Claimed' : 'Claim'} ${item.title}`}
+          aria-label={`Claim ${item.title}`}
           onClick={claimed ? undefined : onClaim}
         >
           <span className="privileges__btn-label">{privileges.claim}</span>

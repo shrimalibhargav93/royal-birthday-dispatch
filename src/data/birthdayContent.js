@@ -9,8 +9,8 @@ export const screens = [
   { id: 'announcement', title: 'The Birthday Announcement', cta: 'Read the gossip' },
   { id: 'dossier', title: 'The Royal Gossip Gazette', cta: 'Claim your privileges' },
   { id: 'privileges', title: 'Royal Privileges', cta: 'On to the cake' },
-  { id: 'celebration', title: 'The Birthday Celebration', cta: 'Continue' },
-  { id: 'closing', title: 'The Closing Dispatch', cta: null },
+  { id: 'celebration', title: 'The Birthday Celebration', cta: 'On to the final dispatch' },
+  { id: 'closing', title: 'One Final Observation', cta: null },
 ]
 
 // Screen 1: The Royal Invitation
@@ -165,4 +165,45 @@ export const privileges = {
     validity: 'Valid whenever Her Ladyship likes.',
     signature: 'A Certain Observer',
   },
+}
+
+// Screen 5: The Birthday Celebration
+// A lit cake, then (once she blows the candles out) the birthday message.
+export const celebration = {
+  intro: 'The cake has been informed. It is ready when you are.',
+  prompt: 'Make a wish. This one stays with you.',
+  blow: 'Blow out the candles',
+  again: 'Light them again',
+  relit: 'The candles are lit again.', // announced to screen readers only, after a replay
+
+  heading: 'Happy Birthday, Milady.',
+  body: 'May today be full of cake, good stories and exactly the right amount of fun. Her Ladyship has made a lot of ordinary days more interesting. Today, the day returns the favour.',
+  note: 'The Office has noted the wish, and will not ask what it was.',
+}
+
+// Screen 6: One Final Observation
+// The last screen: an ivory letter that darkens into the night sky, then a quiet sign-off.
+// There is no button. The stamp at the end is a decoration, not a control.
+export const closing = {
+  eyebrow: 'The Office of Birthday Affairs',
+  label: 'A Personal Addendum',
+  salutation: 'Milady,',
+  official:
+    'The Office has stayed completely professional throughout this assignment. Its Chief Observer, however, may have been a little too keen to make Her Ladyship smile.',
+  offRecord: 'Off the record',
+
+  p1: 'Between your effortless charm, your love of fun and the occasional chaos you bring along, you have caught someone\u2019s attention.',
+  pivot: 'Yes, someone.',
+  pivotNote: 'The Chief Observer, to be precise.',
+  p2: 'It also doesn\u2019t help that you\u2019re pretty. I would genuinely like to get to know you better.',
+  p3: 'More conversations, spontaneous outings, plenty of stories and, if I\u2019m lucky, a joke or two that are actually funny. I think that sounds like a rather good arrangement.',
+  formal: 'Birthday formalities are no longer required.',
+
+  night: 'The dispatch may be over, Milady.',
+  nightLine: 'But I\u2019d quite like the conversations to continue.',
+  soft: 'No pressure and no rush. You know where to find me.',
+  signature: 'The Chief Observer',
+
+  stampTop: 'End of Dispatch',
+  stampBottom: 'Beginning of Correspondence',
 }

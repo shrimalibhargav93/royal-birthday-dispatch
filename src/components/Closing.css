@@ -1,0 +1,556 @@
+/* Screen 6, "One Final Observation": an ivory letter that darkens into the night sky,
+   then a quiet sign-off. Everything is scoped under .closing.
+
+   Static CSS is the finished, fully visible state. The reveal classes (.is-armed, .is-shown,
+   .is-instant) are only ever added by ClosingDispatch.jsx when motion is allowed, and
+   motion only delays things; it never removes them. Gold is used for lines and ornaments
+   on the paper (it is too faint for text there); ink on the paper is burgundy. */
+
+.closing {
+  --gold-deep: color-mix(in srgb, var(--gold) 76%, var(--burgundy));
+  --pad: clamp(26px, calc(26px + (100vw - 360px) * 0.0857), 32px);
+  --ink: color-mix(in srgb, var(--burgundy) 94%, transparent);
+  --soft: color-mix(in srgb, var(--ivory) 80%, var(--burgundy));
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .17 0 0 0 0 .22 0 0 0 .28 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  position: relative;
+  font-variant-numeric: lining-nums;
+  /* the approved layout sits 8px under the header and runs to the foot of the page,
+     so cancel the main area's own padding (16px top, 24px bottom) */
+  margin-top: calc(8px - var(--space-4));
+  margin-bottom: calc(-1 * var(--space-5));
+}
+
+.closing h1,
+.closing h2 {
+  text-wrap: balance;
+}
+
+.closing p {
+  text-wrap: pretty;
+}
+
+.closing__label {
+  font-family: var(--font-label);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em; /* balances the tracking after the last letter, so the line is truly centred */
+  font-size: clamp(11px, calc(11px + (100vw - 360px) * 0.0143), 12px);
+  line-height: 1.4;
+}
+
+/* ================= The letter ================= */
+
+.closing__letter {
+  position: relative;
+  margin-top: 6px;
+  padding: clamp(40px, calc(40px + (100vw - 360px) * 0.0857), 46px) var(--pad) 176px;
+  overflow: hidden;
+  text-align: center;
+  color: var(--burgundy);
+  background:
+    var(--grain),
+    linear-gradient(
+      176deg,
+      color-mix(in srgb, var(--ivory) 94%, #fff),
+      color-mix(in srgb, var(--ivory) 91%, var(--gold)) 60%,
+      color-mix(in srgb, var(--ivory) 88%, var(--gold))
+    );
+  border-radius: 3px 3px 0 0;
+}
+
+/* the inner hairline of the double border */
+.closing__letter::before {
+  content: '';
+  position: absolute;
+  inset: 6px 6px 0;
+  border: 1px solid color-mix(in srgb, var(--gold-deep) 70%, transparent);
+  border-bottom: 0;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* the paper darkens through burgundy into the night: one gradient, so no grey and no seam */
+.closing__letter::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 0;
+  height: 196px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(41, 21, 29, 0) 0%,
+    rgba(58, 30, 41, 0.55) 30%,
+    rgba(45, 23, 32, 0.93) 58%,
+    #29151d 76%
+  );
+}
+
+/* the outer border, faded out towards the foot so it dissolves with the paper */
+.closing__frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--gold-deep);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 215px), transparent calc(100% - 60px));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 215px), transparent calc(100% - 60px));
+}
+
+/* the shared corner flourish (its drawing and flips come from Announcement.css; only the size and place are set here) */
+.closing .announcement__corner {
+  width: 28px;
+  height: 28px;
+}
+
+.closing .announcement__corner--tl {
+  left: 8px;
+  top: 8px;
+}
+
+.closing .announcement__corner--tr {
+  right: 8px;
+  top: 8px;
+}
+
+.closing__feather {
+  position: absolute;
+  right: -6px;
+  top: 57%;
+  width: 96px;
+  height: auto;
+  transform: rotate(-72deg);
+  filter: grayscale(1) sepia(0.5) contrast(1.05);
+  mix-blend-mode: multiply;
+  opacity: 0.1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(270deg, #000 55%, transparent);
+  mask-image: linear-gradient(270deg, #000 55%, transparent);
+}
+
+.closing__crest {
+  display: block;
+  margin: 0 auto;
+  width: 32px;
+  height: auto;
+  color: var(--gold-deep);
+}
+
+.closing__eyebrow {
+  margin-top: 8px;
+  color: color-mix(in srgb, var(--burgundy) 84%, transparent);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  white-space: nowrap;
+}
+
+.closing__rule {
+  display: block;
+  margin: 10px auto 0;
+  width: 104px;
+  height: auto;
+  color: var(--gold-deep);
+}
+
+.closing__addendum {
+  margin-top: 16px;
+  color: color-mix(in srgb, var(--burgundy) 78%, transparent);
+}
+
+.closing__title {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(36px, calc(36px + (100vw - 360px) * 0.0857), 42px);
+  line-height: 1.02;
+  color: var(--burgundy);
+}
+
+.closing__salutation {
+  margin-top: clamp(28px, calc(28px + (100vw - 360px) * 0.0571), 32px);
+  text-align: left;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(24px, calc(24px + (100vw - 360px) * 0.0286), 26px);
+  line-height: 1.1;
+}
+
+.closing__official {
+  margin-top: 8px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(20px, calc(20px + (100vw - 360px) * 0.0286), 22px);
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.closing__off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(26px, calc(26px + (100vw - 360px) * 0.0571), 30px);
+  color: color-mix(in srgb, var(--burgundy) 80%, transparent);
+}
+
+.closing__off i {
+  flex: 0 0 clamp(30px, calc(30px + (100vw - 360px) * 0.1429), 40px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-deep));
+}
+
+.closing__off i:last-child {
+  transform: scaleX(-1);
+}
+
+.closing__off .closing__label {
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  white-space: nowrap;
+}
+
+.closing__body {
+  margin-top: 16px;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: clamp(16px, calc(16px + (100vw - 360px) * 0.0071), 16.5px);
+  line-height: 1.66;
+  color: var(--ink);
+}
+
+.closing__body + .closing__body {
+  margin-top: 14px;
+}
+
+/* the turn of the letter: "Yes, someone." */
+.closing__pivot {
+  margin: clamp(26px, calc(26px + (100vw - 360px) * 0.0571), 30px) auto 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(34px, calc(34px + (100vw - 360px) * 0.0857), 40px);
+  line-height: 1.05;
+  color: var(--burgundy);
+}
+
+.closing__pivot::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto 14px;
+  background: var(--gold-deep);
+  transform: rotate(45deg);
+}
+
+.closing__pivot span {
+  display: block;
+  margin-top: 8px;
+  font-weight: 500;
+  font-size: clamp(21px, calc(21px + (100vw - 360px) * 0.0286), 23px);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.closing__formal {
+  margin-top: clamp(32px, calc(32px + (100vw - 360px) * 0.0571), 36px);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(21px, calc(21px + (100vw - 360px) * 0.0286), 23px);
+  line-height: 1.3;
+  color: var(--burgundy);
+}
+
+/* ================= The night ================= */
+
+.closing__night {
+  position: relative;
+  margin-top: -1px; /* tucks under the letter's last row of pixels, so nothing can show between them */
+  padding: 6px 0 clamp(56px, calc(56px + (100vw - 360px) * 0.1143), 64px);
+  text-align: center;
+  isolation: isolate;
+}
+
+/* warm light rising behind the fading paper, then the quiet of the sky */
+.closing__night::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 36% 15% at 64% 21%, rgba(216, 189, 131, 0.15), transparent 100%),
+    radial-gradient(ellipse 48% 17% at 50% 22%, rgba(84, 43, 57, 0.42), transparent 100%);
+}
+
+.closing__dot {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.closing__markwrap {
+  --mw: clamp(212px, calc(212px + (100vw - 360px) * 0.5714), 252px);
+  position: relative;
+  width: var(--mw);
+  margin: clamp(60px, calc(60px + (100vw - 360px) * 0.1429), 70px) auto 0;
+}
+
+.closing__mark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible; /* her glow is allowed to spill outside the mark's box */
+}
+
+.closing__arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.closing__night-title {
+  margin-top: clamp(40px, calc(40px + (100vw - 360px) * 0.1143), 48px);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(31px, calc(31px + (100vw - 360px) * 0.0714), 36px);
+  line-height: 1.08;
+  color: var(--ivory);
+}
+
+.closing__line {
+  margin: 10px auto 0;
+  max-width: 17em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(23px, calc(23px + (100vw - 360px) * 0.0429), 26px);
+  line-height: 1.28;
+  color: var(--soft);
+}
+
+.closing__soft {
+  margin: clamp(22px, calc(22px + (100vw - 360px) * 0.0571), 26px) auto 0;
+  max-width: 25em;
+  text-wrap: balance;
+  font-size: clamp(14.5px, calc(14.5px + (100vw - 360px) * 0.0071), 15px);
+  line-height: 1.6;
+  color: var(--rose);
+}
+
+.closing__sign {
+  margin-top: clamp(30px, calc(30px + (100vw - 360px) * 0.0571), 34px);
+}
+
+.closing__sign i {
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin: 0 auto 12px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.closing__sign p {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(23px, calc(23px + (100vw - 360px) * 0.0286), 25px);
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.closing__stamp {
+  position: relative;
+  display: inline-block;
+  max-width: 15.5em;
+  margin-top: clamp(36px, calc(36px + (100vw - 360px) * 0.0857), 42px);
+  padding: 13px 20px 12px;
+  color: var(--gold);
+  border: 1.2px solid rgba(216, 189, 131, 0.8);
+  border-radius: 4px;
+}
+
+.closing__stamp::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(216, 189, 131, 0.35);
+  border-radius: 2px;
+}
+
+.closing__stamp .closing__label {
+  display: block;
+  text-wrap: balance;
+}
+
+.closing__diamond {
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin: 6px auto 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  opacity: 0.8;
+}
+
+/* ================= The reveal =================
+   "Yes, someone." fades in once. The night then plays in order: her star, the thread, the
+   observer's star, then the message, the signature and the stamp. Her star breathes slowly
+   afterwards. is-instant (the reader has already scrolled past) skips straight to the end. */
+
+.closing__pivot.is-armed {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+.closing__pivot.is-shown {
+  animation: closing-rise 800ms var(--ease) both;
+}
+
+.closing .observer-mark__her,
+.closing .observer-mark__observer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.closing__night.is-armed .observer-mark__her,
+.closing__night.is-armed .observer-mark__observer,
+.closing__night.is-armed .closing__arcs,
+.closing__night.is-armed .closing__msg > *,
+.closing__night.is-armed .closing__tail > * {
+  opacity: 0;
+}
+
+.closing__night.is-armed .observer-mark__thread {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+}
+
+.closing__night.is-shown .observer-mark__her {
+  animation:
+    closing-her 900ms var(--ease) both,
+    closing-breathe 7s ease-in-out 1.1s infinite;
+}
+
+.closing__night.is-shown .observer-mark__thread {
+  animation: closing-thread 1000ms ease-in-out 900ms both;
+}
+
+.closing__night.is-shown .observer-mark__observer {
+  animation: closing-observer 700ms var(--ease) 1900ms both;
+}
+
+.closing__night.is-shown .closing__arcs {
+  animation: closing-fade 1200ms ease 200ms both;
+}
+
+.closing__night.is-shown .closing__night-title {
+  animation: closing-rise 800ms var(--ease) 2900ms both;
+}
+
+.closing__night.is-shown .closing__line {
+  animation: closing-rise 800ms var(--ease) 3100ms both;
+}
+
+.closing__night.is-shown .closing__soft {
+  animation: closing-rise 800ms var(--ease) 3400ms both;
+}
+
+.closing__night.is-shown .closing__sign {
+  animation: closing-rise 800ms var(--ease) 3700ms both;
+}
+
+.closing__night.is-shown .closing__stamp {
+  animation: closing-rise 900ms var(--ease) 4200ms both;
+}
+
+/* already past it: everything is there, only the slow breathing is left */
+.closing__night.is-instant .observer-mark__her {
+  animation: closing-breathe 7s ease-in-out infinite;
+}
+
+@keyframes closing-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes closing-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes closing-her {
+  from {
+    opacity: 0;
+    scale: 0.88;
+  }
+}
+
+@keyframes closing-thread {
+  from {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes closing-observer {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes closing-breathe {
+  50% {
+    opacity: 0.86;
+    scale: 1.035;
+  }
+}
+
+/* Reduced motion: everything is visible at once and nothing moves. (The script does not arm
+   anything in this case either; this also covers the setting being switched while the screen is open.) */
+@media (prefers-reduced-motion: reduce) {
+  .closing__pivot.is-armed,
+  .closing__night.is-armed .observer-mark__her,
+  .closing__night.is-armed .closing__arcs,
+  .closing__night.is-armed .closing__msg > *,
+  .closing__night.is-armed .closing__tail > * {
+    opacity: 1;
+    translate: none;
+  }
+
+  .closing__night.is-armed .observer-mark__observer {
+    opacity: 0.9; /* the mark's own value */
+  }
+
+  .closing__night.is-armed .observer-mark__thread {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+
+  .closing .closing__pivot,
+  .closing__night *,
+  .closing__night .observer-mark__her,
+  .closing__night .observer-mark__thread,
+  .closing__night .observer-mark__observer {
+    animation: none !important;
+  }
+}
