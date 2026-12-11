@@ -156,11 +156,6 @@
   color: var(--gold-deep);
 }
 
-.closing__addendum {
-  margin-top: 16px;
-  color: color-mix(in srgb, var(--burgundy) 78%, transparent);
-}
-
 .closing__title {
   margin-top: 8px;
   font-family: var(--font-display);
@@ -460,19 +455,19 @@
 }
 
 .closing__night.is-shown .closing__line {
-  animation: closing-rise 800ms var(--ease) 3100ms both;
+  animation: closing-rise 800ms var(--ease) 3900ms both;
 }
 
 .closing__night.is-shown .closing__soft {
-  animation: closing-rise 800ms var(--ease) 3400ms both;
+  animation: closing-rise 800ms var(--ease) 4800ms both;
 }
 
 .closing__night.is-shown .closing__sign {
-  animation: closing-rise 800ms var(--ease) 3700ms both;
+  animation: closing-rise 800ms var(--ease) 5500ms both;
 }
 
-.closing__night.is-shown .closing__stamp {
-  animation: closing-rise 900ms var(--ease) 4200ms both;
+.closing__night.is-shown .closing__close {
+  animation: closing-rise 900ms var(--ease) 6000ms both;
 }
 
 /* already past it: everything is there, only the slow breathing is left */
@@ -553,4 +548,109 @@
   .closing__night .observer-mark__observer {
     animation: none !important;
   }
+}
+
+/* =====================================================================
+   LETTER TO STARLIGHT. The Screen 6 layer: floral letterhead, ribbon, one continuous margin
+   vine, Cormorant body, the paper-to-night dissolve, the calendar ring, signature swash and
+   wax seal. It sits after the base rules above on purpose and replaces their sizes and
+   spacing where it repeats a selector. Wording is untouched.
+   ===================================================================== */
+.closing { --vine-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='110' viewBox='0 0 14 110'%3E%3Cpath d='M7 0C3 14 11 28 7 42S3 70 7 84 11 100 7 110' fill='none' stroke='%23a98650' stroke-width='.8'/%3E%3Cpath d='M7 14c-5-1-6-5-5-7 4 0 6 3 5 7ZM7 42c5-1 6-5 5-7-4 0-6 3-5 7ZM7 70c-5-1-6-5-5-7 4 0 6 3 5 7ZM7 98c5-1 6-5 5-7-4 0-6 3-5 7Z' fill='%233f7d57' opacity='.9'/%3E%3C/svg%3E"); --vine-gild: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='110' viewBox='0 0 14 110'%3E%3Cpath d='M7 0C3 14 11 28 7 42S3 70 7 84 11 100 7 110' fill='none' stroke='%23e3cb92' stroke-width='.8'/%3E%3Cpath d='M7 14c-5-1-6-5-5-7 4 0 6 3 5 7ZM7 42c5-1 6-5 5-7-4 0-6 3-5 7ZM7 70c-5-1-6-5-5-7 4 0 6 3 5 7ZM7 98c5-1 6-5 5-7-4 0-6 3-5 7Z' fill='%23e3cb92' opacity='.9'/%3E%3C/svg%3E"); }
+
+.closing__letter { padding: 30px var(--pad) 232px; }
+.closing__letter::before { inset: 6px 6px 0; border-color: color-mix(in srgb, var(--antique) 62%, transparent); }
+.closing__letter::after {
+  height: 292px;
+  background: linear-gradient(180deg,
+    rgba(41,21,29,0) 0%, rgba(167,123,126,.22) 16%, rgba(138,47,80,.42) 36%,
+    rgba(78,32,54,.78) 58%, rgba(52,20,37,.96) 78%, #29151d 100%);
+}
+.closing__frame { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 330px), transparent calc(100% - 130px)); mask-image: linear-gradient(180deg, #000 calc(100% - 330px), transparent calc(100% - 130px)); }
+
+/* floral sprays hugging the top corners */
+.closing__spray { position: absolute; z-index: 1; top: 7px; left: 7px; width: 96px; height: 96px; pointer-events: none; }
+.closing__spray.is-flipped { left: auto; right: 7px; transform: scaleX(-1); }
+
+/* one margin vine runs the whole way: green and gold on the paper, then pure gold line in the night */
+.closing__vine { position: absolute; top: 112px; bottom: 0; width: 14px; background: var(--vine-paper) repeat-y center top / 14px 110px; pointer-events: none; }
+.closing__vine--l { left: 8px; }
+.closing__vine--r { right: 8px; transform: scaleX(-1); }
+.closing__vine--paper { opacity: .62; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 360px), transparent calc(100% - 150px)); mask-image: linear-gradient(180deg, #000 calc(100% - 360px), transparent calc(100% - 150px)); }
+.closing__vine--gild { z-index: 2; background-image: var(--vine-gild); opacity: .5; -webkit-mask-image: linear-gradient(180deg, transparent calc(100% - 320px), #000 calc(100% - 150px)); mask-image: linear-gradient(180deg, transparent calc(100% - 320px), #000 calc(100% - 150px)); }
+.closing__vine--cont { z-index: -1; top: 0; bottom: auto; height: 420px; background-image: var(--vine-gild); opacity: .46; -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+
+.closing__crest { width: 76px; margin-top: 2px; color: inherit; }
+.closing__eyebrow { margin-top: 10px; }
+.closing__rule { margin-top: 10px; }
+
+.closing__ribbon { position: relative; width: 272px; height: 34px; margin: 16px auto 0; }
+.closing__ribbon svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(41,21,29,.28)); }
+.closing__ribbon svg path[stroke] { stroke-dasharray: 3 2.2; }
+.closing__ribbon .closing__label { position: absolute; inset: 2px 22px 6px; display: grid; place-items: center; color: var(--champagne); letter-spacing: .2em; white-space: nowrap; }
+
+.closing__title { margin-top: 12px; font-size: clamp(40px, calc(40px + (100vw - 360px) * .0857), 46px); letter-spacing: -.005em; }
+
+.closing__salutation { margin-top: 26px; font-size: clamp(27px, calc(27px + (100vw - 360px) * .0286), 29px); }
+.closing__official { font-size: clamp(21px, calc(21px + (100vw - 360px) * .0286), 23px); }
+
+.closing__off .closing__label { color: color-mix(in srgb, var(--teal-deep) 90%, var(--burgundy)); }
+.closing__off i { background: linear-gradient(90deg, transparent, var(--antique)); }
+
+.closing__body { font-family: var(--font-display); font-weight: 500; font-size: clamp(20px, calc(20px + (100vw - 360px) * .0143), 21px); line-height: 1.46; }
+
+.closing__pivot { position: relative; font-size: clamp(40px, calc(40px + (100vw - 360px) * .0857), 46px); padding-bottom: 6px; }
+.closing__pivot::before { margin-bottom: 14px; background: var(--antique); }
+.closing__pivot span { color: var(--teal-deep); font-style: italic; }
+.closing__formal { color: var(--burgundy); }
+
+/* ---------- night ---------- */
+.closing__night { margin-top: -86px; padding-top: 0; }
+.closing__night::before {
+  background:
+    radial-gradient(ellipse 52% 15% at 62% 24%, rgba(216,189,131,.2), transparent 100%),
+    radial-gradient(ellipse 60% 18% at 46% 25%, rgba(138,47,80,.34), transparent 100%),
+    radial-gradient(ellipse 90% 14% at 50% 66%, rgba(110,35,64,.34), transparent 100%),
+    radial-gradient(ellipse 70% 14% at 4% 99%, rgba(21,122,128,.3), transparent 100%),
+    linear-gradient(180deg, transparent, rgba(52,20,37,.55) 40%, transparent 90%);
+}
+.closing__moon { position: absolute; left: 9%; top: 38px; width: 30px; height: 30px; opacity: .75; }
+.closing__markwrap { --mw: clamp(272px, calc(272px + (100vw - 360px) * .5), 308px); margin-top: 84px; }
+.closing__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.closing__night-title { margin-top: 46px; font-size: clamp(33px, calc(33px + (100vw - 360px) * .0714), 38px); }
+
+.closing__sign { margin-top: 34px; }
+.closing__sign p { font-size: clamp(34px, calc(34px + (100vw - 360px) * .0429), 37px); line-height: 1.05; font-weight: 600; color: var(--champagne); text-shadow: 0 0 22px rgba(216,189,131,.28); }
+.closing__swash { display: block; width: 188px; height: auto; margin: 4px auto 0; }
+
+.closing__close { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
+.closing__close::before { content: ''; position: absolute; top: -22px; width: 190px; height: 130px; background: radial-gradient(closest-side, rgba(216,189,131,.2), transparent); pointer-events: none; }
+.closing__seal { width: 84px; height: 84px; --wax-light: #e7a9b6; --wax-hi: #b24b6e; --wax-mid: #8a2f50; --wax-lo: #5b1d38; --wax-deep: #3a1226; }
+.closing__band { display: flex; flex-direction: column; align-items: center; width: 248px; margin-top: 18px; color: var(--gold); }
+.closing__band i { display: block; width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(216,189,131,.75), transparent); }
+.closing__band span { display: block; padding-top: 10px; text-wrap: balance; }
+.closing__band span + b + span { padding-top: 0; padding-bottom: 10px; }
+.closing__band b { display: block; width: 5px; height: 5px; margin: 6px 0 5px; background: var(--gold); transform: rotate(45deg); opacity: .8; }
+/* the night's glow runs out to the screen edges (the app's side gutters), so the sky has no visible edge */
+.closing__night::before { inset: 0 calc(-1 * var(--gutter)); }
+
+/* The hinge where the Office stops speaking: a short gold hairline above the line, so the end of
+   the formal voice is felt before the night begins. */
+.closing__formal {
+  position: relative;
+  padding-top: 26px;
+}
+.closing__formal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 56px;
+  height: 1px;
+  margin-left: -28px;
+  background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+}
+/* the line that matters most on this screen is a touch larger than before (23 to 26px) */
+.closing__line {
+  font-size: clamp(25px, calc(25px + (100vw - 360px) * 0.0429), 28px);
 }

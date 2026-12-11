@@ -22,6 +22,14 @@
   text-wrap: balance;
 }
 
+.privileges__crest {
+  display: block;
+  width: 84px;
+  height: auto;
+  margin: 0 auto -4px;
+  overflow: visible;
+}
+
 .privileges__intro {
   max-width: 30ch;
   margin: var(--space-3) auto 0;
@@ -36,28 +44,69 @@
 /* ---------- Counter ---------- */
 
 .privileges__counter {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 .privileges__segments {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 10px;
 }
 
-.privileges__segment {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--gold) 22%, transparent);
+/* Five rosettes: outlines until claimed, then gold */
+.privileges__rosette {
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+}
+
+.rosette__edge {
+  stroke: var(--rose);
+  stroke-width: 1;
+  opacity: 0.8;
   transition:
-    background-color 300ms var(--ease),
-    box-shadow 300ms var(--ease);
+    stroke 300ms var(--ease),
+    opacity 300ms var(--ease);
 }
 
-.privileges__segment.is-on {
-  background: var(--gold);
-  box-shadow: 0 0 8px 1px rgba(216, 189, 131, 0.55);
+.rosette__ring {
+  stroke: var(--rose);
+  stroke-width: 0.8;
+  stroke-dasharray: 1 2.4;
+  opacity: 0.7;
+  transition: stroke 300ms var(--ease);
+}
+
+.rosette__gem {
+  fill: var(--rose);
+  opacity: 0.6;
+  transition:
+    fill 300ms var(--ease),
+    opacity 300ms var(--ease);
+}
+
+.rosette__gold {
+  opacity: 0;
+  transition: opacity 400ms var(--ease);
+}
+
+.privileges__rosette.is-on {
+  filter: drop-shadow(0 0 5px rgba(216, 189, 131, 0.6));
+}
+.privileges__rosette.is-on .rosette__gold {
+  opacity: 1;
+}
+.privileges__rosette.is-on .rosette__edge {
+  stroke: #8d7140;
+  opacity: 1;
+}
+.privileges__rosette.is-on .rosette__ring {
+  stroke: #6e1f3a;
+  opacity: 0.8;
+}
+.privileges__rosette.is-on .rosette__gem {
+  fill: #6e1f3a;
+  opacity: 1;
 }
 
 .privileges__count {
@@ -93,7 +142,7 @@
 
 .privileges__list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
@@ -104,50 +153,137 @@
   overflow: hidden; /* clips the two notches to the ticket's edge */
   text-align: left;
   color: var(--ivory);
-  background: var(--grain), linear-gradient(165deg, color-mix(in srgb, var(--burgundy) 88%, var(--ivory)), var(--burgundy) 62%);
+  /* richer than plain burgundy: berry at the shoulder, deepening to wine */
+  background: var(--grain), linear-gradient(165deg, #6b2542, var(--wine) 58%, #3b1628);
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  transition: border-color 400ms var(--ease);
+  transition:
+    border-color 400ms var(--ease),
+    box-shadow 400ms var(--ease);
 }
 
 .privileges__ticket.is-claimed {
-  border-color: color-mix(in srgb, var(--gold) 85%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 90%, transparent);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1px rgba(216, 189, 131, 0.18),
+    inset 0 0 22px rgba(216, 189, 131, 0.08);
 }
 
+/* A fine engraved band along the top edge */
+.privileges__band {
+  position: absolute;
+  inset: 5px 5px auto;
+  height: 8px;
+  pointer-events: none;
+}
+.privileges__band svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 400ms var(--ease);
+}
+.is-claimed .privileges__band svg {
+  opacity: 0.75 !important;
+}
+
+/* The medal on the left, the words on the right */
 .privileges__main {
-  padding: var(--space-4) var(--space-4) var(--space-4);
+  position: relative;
+  min-height: 88px;
+  padding: calc(var(--space-4) + 4px) var(--space-4) var(--space-3) 86px;
 }
 
-.privileges__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.privileges__medal {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-4);
+  width: 62px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(14, 6, 10, 0.45));
 }
 
-.privileges__no {
+/* While waiting: a dark disc in the privilege's own jewel colour, with a gold rim */
+.medal__disc {
+  fill: color-mix(in srgb, var(--accent) 30%, #1d0b15);
+}
+.medal__gold {
+  opacity: 0;
+  transition: opacity 450ms var(--ease) 100ms;
+}
+.medal__rim {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  transition: stroke 400ms var(--ease);
+}
+.medal__ring {
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--gold));
+  stroke-width: 0.8;
+  transition: stroke 400ms var(--ease);
+}
+.medal__dots {
+  stroke: var(--gold);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.55;
+  transition: stroke 400ms var(--ease);
+}
+.medal__gem {
+  fill: var(--accent);
+  stroke: var(--gold);
+  stroke-width: 0.6;
+  transition: fill 400ms var(--ease);
+}
+.medal__glyph {
+  color: color-mix(in srgb, var(--accent) 55%, var(--ivory));
+  transition: color 400ms var(--ease) 100ms;
+}
+.medal__plate {
+  fill: #2a0f1c;
+  stroke: var(--gold);
+  stroke-width: 0.9;
+  transition:
+    fill 400ms var(--ease),
+    stroke 400ms var(--ease);
+}
+.medal__numeral {
   font-family: var(--font-label);
-  font-size: clamp(11px, calc(11px + (100vw - 360px) * 0.0143), 12px);
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
+  letter-spacing: 0.08em;
+  fill: var(--champagne);
+  transition: fill 400ms var(--ease);
 }
 
-.privileges__icon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  color: var(--gold);
-  border: 1px solid var(--edge);
-  border-radius: 50%;
+/* Claimed: every medal becomes gold, whatever colour it was */
+.is-claimed .medal__gold {
+  opacity: 1;
+}
+.is-claimed .medal__rim {
+  stroke: #8d7140;
+}
+.is-claimed .medal__ring,
+.is-claimed .medal__dots {
+  stroke: #6e1f3a;
+}
+.is-claimed .medal__gem {
+  fill: #6e1f3a;
+}
+.is-claimed .medal__glyph {
+  color: #4a1526;
+}
+.is-claimed .medal__plate {
+  fill: #6e1f3a;
+}
+.is-claimed .medal__numeral {
+  fill: var(--champagne);
 }
 
 .privileges__name {
-  margin-top: var(--space-2);
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 6.6vw, 1.7rem);
+  font-size: clamp(1.4rem, 6.2vw, 1.6rem);
   font-weight: 600;
   line-height: 1.15;
   text-wrap: balance;
@@ -156,7 +292,7 @@
 .privileges__promise {
   margin-top: var(--space-2);
   font-size: 0.9375rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: color-mix(in srgb, var(--ivory) 92%, var(--burgundy));
   text-wrap: pretty;
 }
@@ -167,9 +303,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 72px;
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px dashed var(--edge);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  /* the tear line itself is the row of punched holes drawn on .privileges__main::after */
+  border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
   background: rgba(14, 6, 10, 0.16);
 }
 
@@ -191,6 +328,45 @@
 
 .privileges__stub::after {
   right: -8px;
+}
+
+/* Perforation. A row of small punched holes straddles the tear line, between the two side
+   notches, and the four corners of the ticket are nicked. The holes and nicks are the page
+   colour (what shows through a punched ticket) with a fine gold rim. Purely decoration: they
+   sit over the ticket without taking any space, so the height of every ticket stays the same.
+   Claiming brightens the rims of the holes. */
+.privileges__main::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 22px;
+  right: 22px;
+  bottom: -3px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(
+      circle at 50% 50%,
+      var(--bg) 0 1.5px,
+      var(--punch-rim, rgba(216, 189, 131, 0.5)) 1.5px 2.3px,
+      transparent 2.6px
+    )
+    center / 10px 6px repeat-x;
+}
+.privileges__ticket.is-claimed {
+  --punch-rim: rgba(242, 223, 170, 0.85);
+}
+
+.privileges__ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, var(--bg) 0 4px, var(--edge) 4px 5px, transparent 5.4px) 0 0 / 14px 14px no-repeat,
+    radial-gradient(circle at 100% 0, var(--bg) 0 4px, var(--edge) 4px 5px, transparent 5.4px) 100% 0 / 14px 14px no-repeat,
+    radial-gradient(circle at 0 100%, var(--bg) 0 4px, var(--edge) 4px 5px, transparent 5.4px) 0 100% / 14px 14px no-repeat,
+    radial-gradient(circle at 100% 100%, var(--bg) 0 4px, var(--edge) 4px 5px, transparent 5.4px) 100% 100% / 14px 14px no-repeat;
 }
 
 /* Both versions of the terms share one cell, so the card never changes height */

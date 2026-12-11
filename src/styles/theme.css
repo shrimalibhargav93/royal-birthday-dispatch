@@ -7,6 +7,22 @@
   --ivory: #f5ebdd; /* paper cards, text on dark */
   --rose: #a77b7e; /* secondary text on dark, small ornaments */
 
+  /* Jewel and garden tones (the "Peacock Garden" treatment, Screens 2 to 5).
+     They sit beside the five colours above and never replace them: wine and berry deepen
+     the burgundy, teal and green are used sparingly, mostly near peacock feathers. */
+  --wine: #4e2036;
+  --berry: #8a2f50;
+  --berry-hi: #b24b6e;
+  --berry-deep: #341425;
+  --blush: #f0c6c8;
+  --champagne: #f2dfaa; /* the bright end of the gold, for highlights on dark */
+  --antique: #a98650; /* the deep end of the gold: fine lines on ivory paper */
+  --teal: #157a80;
+  --teal-deep: #0d4e55;
+  --teal-hi: #3fb0a8;
+  --green: #3f7d57;
+  --green-deep: #25503a;
+
   /* Semantic roles. Contrast ratios (computed):
      ivory on bg 14.6, gold on bg 9.5, rose on bg 4.7, burgundy on ivory 10.0.
      Rose on ivory is only 3.1 and gold on ivory is 1.6, so neither is ever used

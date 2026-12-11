@@ -13,12 +13,53 @@
 }
 
 .celebration__page {
+  position: relative;
   text-align: center;
+}
+
+/* Everything on the page sits above the beam of light behind it (the hanging ornaments are
+   positioned on their own) */
+.celebration__page > :not(.celebration__hangers, .celebration__vine) {
+  position: relative;
+}
+
+/* A soft cone of lamplight from above, wide at the table */
+.celebration__page::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--gutter) * -1);
+  right: calc(var(--gutter) * -1);
+  top: 24px;
+  height: 470px;
+  background: linear-gradient(180deg, rgba(216, 189, 131, 0), rgba(216, 189, 131, 0.07) 38%, rgba(216, 189, 131, 0.025) 90%, transparent);
+  clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+/* ---------- Hanging ornaments: down the two sides, on fine threads ---------- */
+
+.celebration__hangers {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--gutter) * -1);
+  top: 0;
+  width: calc(100% + var(--gutter) * 2);
+  height: 190px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hang__sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
 }
 
 /* ---------- Bunting ---------- */
 
 .celebration__garland {
+  z-index: 2;
   display: block;
   width: calc(100% + var(--gutter) * 2);
   height: auto;
@@ -27,14 +68,14 @@
 
 .garland__flag {
   transform-origin: 0 0; /* the point where the flag hangs from the string */
-  animation: garland-in 420ms var(--ease) calc(120ms + var(--i) * 45ms) both;
+  animation: garland-in 420ms var(--ease) calc(var(--stagger-base, 0ms) + 120ms + var(--i) * 45ms) both;
 }
 
 /* the swing is added alongside the entrance, so taking it away again does not replay the entrance */
 .celebration__garland.is-swinging .garland__flag {
   animation:
-    garland-in 420ms var(--ease) calc(120ms + var(--i) * 45ms) both,
-    garland-swing 1500ms ease-in-out calc(var(--i) * 55ms) both;
+    garland-in 420ms var(--ease) calc(var(--stagger-base, 0ms) + 120ms + var(--i) * 45ms) both,
+    garland-swing 1500ms ease-in-out calc(var(--stagger-base, 0ms) + var(--i) * 55ms) both;
 }
 
 @keyframes garland-in {
@@ -85,8 +126,11 @@
 /* ---------- Stage: the cake in a pool of light ---------- */
 
 .celebration__stage {
+  --cake-h: clamp(190px, calc(100dvh - 464px), 376px); /* 24px of it goes to the table below */
   position: relative;
   margin: 6px calc(var(--gutter) * -1) 0;
+  padding-bottom: 24px; /* the front of the table, where the chocolates sit */
+  overflow-x: clip; /* nothing may push the page wider than the screen */
   display: grid;
   place-items: center;
   -webkit-tap-highlight-color: transparent;
@@ -144,8 +188,9 @@
 
 .cake {
   position: relative;
+  z-index: 2;
   display: block;
-  height: clamp(214px, calc(100dvh - 436px), 376px);
+  height: var(--cake-h);
   width: auto;
   max-width: 100%;
   overflow: visible;
@@ -154,7 +199,7 @@
 /* ---------- Cake: entrance ---------- */
 
 .cake__part {
-  animation: cake-rise 520ms var(--ease) var(--d) both;
+  animation: cake-rise 520ms var(--ease) calc(var(--stagger-base, 0ms) + var(--d)) both;
 }
 
 @keyframes cake-rise {
@@ -167,7 +212,7 @@
 .cake__sparks {
   opacity: 0.55;
   transition: opacity 700ms var(--ease);
-  animation: cake-fade 900ms ease 700ms both;
+  animation: cake-fade 900ms ease calc(var(--stagger-base, 0ms) + 700ms) both;
 }
 
 [data-phase='celebrate'] .cake__sparks {
@@ -184,7 +229,7 @@
 .candle__body {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: candle-up 360ms var(--ease) calc(900ms + var(--i) * 90ms) both;
+  animation: candle-up 360ms var(--ease) calc(var(--stagger-base, 0ms) + 900ms + var(--i) * 90ms) both;
 }
 
 @keyframes candle-up {
@@ -204,7 +249,7 @@
 
 /* first view: light up after the candles stand */
 .cake[data-state='intro'] .candle__light {
-  animation: candle-ignite 320ms var(--ease) calc(1350ms + var(--i) * 110ms) both;
+  animation: candle-ignite 320ms var(--ease) calc(var(--stagger-base, 0ms) + 1350ms + var(--i) * 110ms) both;
 }
 
 /* the flame itself moves a little, all the time, and each one differently */
@@ -354,7 +399,11 @@
 }
 
 .celebration__rule {
-  margin: 0 auto 14px;
+  display: block;
+  width: min(220px, 80%);
+  height: auto;
+  margin: 0 auto 6px;
+  overflow: visible;
 }
 
 .celebration__heading {
@@ -367,12 +416,12 @@
 }
 
 .celebration__body {
-  max-width: 30ch;
+  max-width: 32ch;
   margin: 12px auto 0;
   line-height: 1.6;
   color: color-mix(in srgb, var(--ivory) 92%, var(--burgundy));
   text-wrap: pretty;
-  animation: celebration-rise 500ms var(--ease) 120ms both;
+  animation: celebration-rise 500ms var(--ease) calc(120ms + var(--i, 0) * 110ms) both;
 }
 
 .celebration__note {
@@ -384,7 +433,7 @@
   line-height: 1.35;
   color: var(--quiet);
   text-wrap: balance;
-  animation: celebration-rise 500ms var(--ease) 240ms both;
+  animation: celebration-rise 500ms var(--ease) 640ms both;
 }
 
 .celebration__btn {
@@ -441,6 +490,9 @@
   }
 
   .candle__flame,
+  .hang__sway,
+  .vine__sway,
+  .stage__dust i,
   .garland__flag,
   .celebration__garland.is-swinging .garland__flag,
   .celebration__stage::after {
@@ -450,4 +502,255 @@
   .celebration__dim {
     display: none;
   }
+}
+
+
+/* ---------- The velvet table, flowers, feathers and chocolates ---------- */
+
+/* the cake stands on a velvet cloth with a gold edge */
+.celebration__table {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 112px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 100% at 50% 0, #4e2536 0, #341a26 55%, rgba(41, 21, 29, 0) 76%);
+}
+.celebration__table::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(216, 189, 131, 0.55), transparent);
+}
+
+/* flowers and feathers hug the stand: this box is exactly the width of the cake, so they
+   sit just outside its edges whatever the phone's size (the stand fills 14% to 86% of it) */
+.stage__flora {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 24px;
+  width: min(100%, calc(var(--cake-h) * 0.909));
+  height: calc(var(--cake-h) * 0.5);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.flora {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+.flora__feather {
+  bottom: -12px;
+  width: 42px;
+  opacity: 0.94;
+  filter: brightness(0.86) saturate(0.95);
+}
+.flora__feather--l {
+  right: calc(86% + 8px);
+  rotate: -13deg;
+  transform-origin: 50% 100%;
+}
+.flora__feather--r {
+  left: calc(86% + 8px);
+  rotate: 13deg;
+  scale: -1 1;
+  transform-origin: 50% 100%;
+}
+.flora__carn {
+  bottom: -4px;
+  width: 38px;
+}
+.flora__carn--l {
+  right: calc(86% + 2px);
+}
+.flora__carn--r {
+  left: calc(86% + 2px);
+  rotate: 8deg;
+}
+.flora__gyp {
+  bottom: 4px;
+  width: 36px;
+  opacity: 0.85;
+}
+.flora__gyp--l {
+  right: calc(86% + 34px);
+}
+.flora__petal {
+  bottom: -14px;
+  left: calc(86% + 40px);
+  width: 13px;
+  rotate: -40deg;
+  opacity: 0.85;
+}
+
+/* two small chocolate-filled wafer cones lying on the front of the table, chocolate ends towards the middle */
+.stage__choc {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 2px;
+  width: min(100%, calc(var(--cake-h) * 0.909));
+  height: 20px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.choc {
+  position: absolute;
+  bottom: -2px;
+  width: max(33%, 66px); /* never smaller than 66px, so the chocolate still reads on a small phone */
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(14, 6, 10, 0.5));
+}
+.choc--l {
+  right: calc(50% - 10px);
+  scale: -1 1; /* wide end (the chocolate) faces the middle */
+  rotate: 7deg;
+}
+@media (max-width: 380px) {
+  /* on the smallest phones the pair sits a little further apart, so each chocolate end reads on its own */
+  .choc--l {
+    right: calc(50% - 3px);
+  }
+  .choc--r {
+    left: calc(50% + 2px);
+  }
+}
+.choc--r {
+  left: calc(50% - 4px);
+  rotate: -4deg;
+}
+
+/* specks of gold dust in the air around the cake */
+.stage__dust {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.stage__dust i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.5;
+}
+
+/* ---------- Greenery and rays ----------
+   A vine hangs from each end of the bunting, in the outer margin (the title and the hanging
+   ornaments keep clear of it). Faint rays fan out behind the cake. Both are decoration only. */
+.celebration__vine {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  width: 34px;
+  height: 276px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.92;
+}
+.celebration__vine--l {
+  left: calc(var(--gutter) * -1);
+}
+.celebration__vine--r {
+  right: calc(var(--gutter) * -1);
+  scale: -1 1;
+}
+.vine__sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.stage__rays {
+  position: absolute;
+  z-index: 0;
+  /* exactly the stage's own height (a taller box would make the page scroll), a little wider */
+  inset: -10px -25% -6px;
+  pointer-events: none;
+  background: repeating-conic-gradient(from -90deg at 50% 46%, rgba(242, 223, 170, 0.075) 0 4deg, transparent 4deg 13deg);
+  -webkit-mask-image: radial-gradient(ellipse 50% 66% at 50% 46%, #000 0, rgba(0, 0, 0, 0.55) 42%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 66% at 50% 46%, #000 0, rgba(0, 0, 0, 0.55) 42%, transparent 100%);
+  opacity: 0.8;
+  transition: opacity 700ms var(--ease);
+}
+[data-phase='snuff'] .stage__rays,
+[data-phase='hush'] .stage__rays {
+  opacity: 0.3; /* the rays go with the flames, like the light behind the cake */
+}
+[data-phase='celebrate'] .stage__rays {
+  opacity: 1;
+}
+
+/* Movement (a slow sway, a twinkle) only when the reader has not asked for less. With reduced
+   motion everything above simply stands still. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage__dust i {
+    animation: stage-twinkle 4.5s ease-in-out calc(var(--i) * -0.7s) infinite;
+  }
+  .hang__sway {
+    animation: hang-sway 6s ease-in-out calc(var(--i) * -1.3s) infinite;
+  }
+  .vine__sway {
+    animation: vine-sway 7s ease-in-out infinite;
+  }
+  .celebration__vine--r .vine__sway {
+    animation-delay: -3.2s;
+  }
+}
+
+@keyframes vine-sway {
+  50% {
+    rotate: 1.8deg;
+  }
+}
+
+@keyframes stage-twinkle {
+  50% {
+    opacity: 0.12;
+  }
+}
+
+@keyframes hang-sway {
+  50% {
+    rotate: 1.4deg;
+  }
+}
+
+/* The last paragraph is the one line that is about the two of them: italic display type, a small
+   diamond above it, and it arrives after the others. (Plain and fully visible without motion.) */
+.celebration__body--last {
+  position: relative;
+  margin-top: 30px;
+  padding-top: 22px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.32rem;
+  line-height: 1.38;
+  color: var(--ivory);
+  max-width: 21ch;
+  text-wrap: balance;
+  animation-delay: calc(120ms + var(--i, 0) * 110ms + 380ms);
+}
+.celebration__body--last::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--gold);
+  rotate: 45deg;
+  box-shadow: -26px 0 0 -2.5px var(--antique), 26px 0 0 -2.5px var(--antique);
+}
+.celebration__note {
+  margin-top: 18px;
+  animation-delay: 1300ms; /* after the last line has landed */
 }

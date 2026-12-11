@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { closing, screens } from '../data/birthdayContent'
 import { prefersReducedMotion } from '../utils/prefersReducedMotion'
-import Crown from './Crown'
 import Ornament from './Ornament'
-import CornerOrnament from './CornerOrnament'
+import { Crest } from './Ornaments'
+import WaxSeal from './WaxSeal'
 import ObserverMark from './ObserverMark'
+import { Arcs, Crescent, DayRing, Ribbon, Spray, Swash } from './ClosingOrnaments'
 import featherImg from '../assets/feather-a.webp'
 import './Closing.css'
 
@@ -91,42 +92,6 @@ const DOTS = [
   [91, 88, 0.4],
 ]
 
-// Three fine arcs around Her Ladyship's star, in the mark's own 76 x 56 space
-const HER = [58, 18]
-const pt = (r, deg) => {
-  const a = (deg * Math.PI) / 180
-  return [+(HER[0] + r * Math.cos(a)).toFixed(2), +(HER[1] + r * Math.sin(a)).toFixed(2)]
-}
-const arc = (r, from, to) => {
-  const [x1, y1] = pt(r, from)
-  const [x2, y2] = pt(r, to)
-  const sweep = (((to - from) % 360) + 360) % 360
-  return `M${x1} ${y1} A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${x2} ${y2}`
-}
-const ARCS = [
-  { r: 23, from: 150, to: 300, width: 0.42, opacity: 0.46, dotR: 0.7, dotOpacity: 0.7 },
-  { r: 30, from: 318, to: 62, width: 0.38, opacity: 0.3, dotR: 0.8, dotOpacity: 0.6 },
-  { r: 37, from: 196, to: 250, width: 0.34, opacity: 0.2, dotR: 0.6, dotOpacity: 0.5 },
-]
-
-function Arcs() {
-  return (
-    <svg className="closing__arcs" viewBox="0 0 76 56" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="#b9a06b" strokeLinecap="round">
-        {ARCS.map((a) => (
-          <path key={a.r} d={arc(a.r, a.from, a.to)} strokeWidth={a.width} opacity={a.opacity} />
-        ))}
-      </g>
-      <g fill="#b9a06b">
-        {ARCS.map((a) => {
-          const [x, y] = pt(a.r, a.to)
-          return <circle key={a.r} cx={x} cy={y} r={a.dotR} opacity={a.dotOpacity} />
-        })}
-      </g>
-    </svg>
-  )
-}
-
 export default function ClosingDispatch() {
   const [pivotRef, pivotState] = useReveal(0.85)
   const [nightRef, nightState] = useReveal(0.6)
@@ -138,13 +103,17 @@ export default function ClosingDispatch() {
       <section className="closing__letter" aria-labelledby="screen-title">
         <img className="closing__feather" src={featherImg} alt="" aria-hidden="true" />
         <i className="closing__frame" aria-hidden="true" />
-        <CornerOrnament position="tl" />
-        <CornerOrnament position="tr" />
+        <i className="closing__vine closing__vine--l closing__vine--paper" aria-hidden="true" />
+        <i className="closing__vine closing__vine--r closing__vine--paper" aria-hidden="true" />
+        <i className="closing__vine closing__vine--l closing__vine--gild" aria-hidden="true" />
+        <i className="closing__vine closing__vine--r closing__vine--gild" aria-hidden="true" />
+        <Spray />
+        <Spray flip />
 
-        <Crown className="closing__crest" />
+        <Crest className="closing__crest" />
         <p className="closing__label closing__eyebrow">{closing.eyebrow}</p>
         <Ornament className="closing__rule" />
-        <p className="closing__label closing__addendum">{closing.label}</p>
+        <Ribbon>{closing.label}</Ribbon>
         <h1 id="screen-title" className="closing__title">
           {title}
         </h1>
@@ -169,6 +138,8 @@ export default function ClosingDispatch() {
       </section>
 
       <section className={`closing__night is-${nightState}`} aria-labelledby="closing-night-title">
+        <i className="closing__vine closing__vine--l closing__vine--cont" aria-hidden="true" />
+        <i className="closing__vine closing__vine--r closing__vine--cont" aria-hidden="true" />
         {DOTS.map(([x, y, o], i) => (
           <i
             key={i}
@@ -177,9 +148,11 @@ export default function ClosingDispatch() {
             style={{ left: `${x}%`, top: `${y}%`, opacity: o, width: i % 3 ? 2 : 3, height: i % 3 ? 2 : 3 }}
           />
         ))}
+        <Crescent />
 
         <div ref={nightRef} className="closing__markwrap">
           <ObserverMark className="closing__mark" />
+          <DayRing />
           <Arcs />
         </div>
 
@@ -193,17 +166,18 @@ export default function ClosingDispatch() {
 
         <div className="closing__tail">
           <div className="closing__sign">
-            <i aria-hidden="true" />
             <p>{closing.signature}</p>
+            <Swash />
           </div>
-          <div className="closing__stamp" role="img" aria-label={`${closing.stampTop} · ${closing.stampBottom}`}>
-            <span className="closing__label" aria-hidden="true">
-              {closing.stampTop}
-            </span>
-            <span className="closing__diamond" aria-hidden="true" />
-            <span className="closing__label" aria-hidden="true">
-              {closing.stampBottom}
-            </span>
+          <div className="closing__close" role="img" aria-label={`${closing.stampTop} · ${closing.stampBottom}`}>
+            <WaxSeal className="closing__seal" />
+            <div className="closing__band" aria-hidden="true">
+              <i />
+              <span className="closing__label">{closing.stampTop}</span>
+              <b />
+              <span className="closing__label">{closing.stampBottom}</span>
+              <i />
+            </div>
           </div>
         </div>
       </section>

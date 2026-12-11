@@ -5,8 +5,9 @@ import confetti from 'canvas-confetti'
 import { celebration } from '../data/birthdayContent'
 import { prefersReducedMotion } from '../utils/prefersReducedMotion'
 import ScreenFrame from './ScreenFrame'
-import Ornament from './Ornament'
 import CelebrationCake, { Garland } from './CelebrationCake'
+import { Hangers, SideVines, StageFlora } from './CelebrationDecor'
+import { Vine } from './Ornaments'
 import './BirthdayCelebration.css'
 
 // Screen 5: The Birthday Celebration.
@@ -28,7 +29,7 @@ import './BirthdayCelebration.css'
 //   relight    candles lighting up again; presses are ignored until it finishes
 const TIMING = { hush: 850, celebrate: 1500, relight: 800, scrollAfter: 160 }
 
-const CONFETTI_COLOURS = ['#D8BD83', '#F5EBDD', '#A77B7E', '#9a4f68', '#F1DFAE']
+const CONFETTI_COLOURS = ['#D8BD83', '#F5EBDD', '#A77B7E', '#9a4f68', '#F1DFAE', '#3fb0a8', '#b24b6e']
 const CONFETTI_SHAPES = ['square', 'square', 'circle', 'star']
 
 export default function BirthdayCelebration() {
@@ -81,14 +82,18 @@ export default function BirthdayCelebration() {
   }, [fitEffects, stopEverything])
 
   // After the message appears, scroll just far enough that the whole message and the button
-  // clear the sticky bar. (Instant, not animated, when reduced motion is on.)
+  // clear the sticky bar (or, if it is too long for that, so that its start is at the top). (Instant, not animated, when reduced motion is on.)
   const revealMessage = useCallback(() => {
     later(() => {
       const button = buttonRef.current
       if (!button) return
       const footer = document.querySelector('.app-footer')
       const limit = (footer ? footer.getBoundingClientRect().top : window.innerHeight - 96) - 20
-      const overshoot = button.getBoundingClientRect().bottom - limit
+      let overshoot = button.getBoundingClientRect().bottom - limit
+      // The message is four paragraphs long. On a short phone it cannot all fit above the
+      // bar, so never scroll past the start of it: she reads it from the top.
+      const start = document.querySelector('.celebration__rule')
+      if (start) overshoot = Math.min(overshoot, start.getBoundingClientRect().top - 16)
       if (overshoot > 0) {
         window.scrollBy({ top: overshoot, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       }
@@ -150,22 +155,38 @@ export default function BirthdayCelebration() {
       className="celebration"
       paperClassName="celebration__page"
       titleClassName="screen-title celebration__title"
-      lead={<Garland className={`celebration__garland${celebrating ? ' is-swinging' : ''}`} />}
+      lead={
+        <>
+          <Hangers className="celebration__hangers" />
+          <SideVines />
+          <Garland className={`celebration__garland${celebrating ? ' is-swinging' : ''}`} />
+        </>
+      }
     >
       <div className="celebration__root" data-phase={phase}>
         <p className="celebration__intro">{celebration.intro}</p>
 
         {/* a tap on the cake does the same as the button (a bonus for fingers; the button is the real control) */}
         <div className="celebration__stage" onClick={phase === 'lit' ? blowOut : undefined}>
+          <div className="celebration__table" aria-hidden="true" />
           <CelebrationCake state={cakeState} />
+          <StageFlora />
         </div>
 
         <div className="celebration__message" aria-live="polite">
           {celebrating && (
             <div className="celebration__message-in">
-              <Ornament className="celebration__rule" />
+              <Vine className="celebration__rule" w={220} h={30} />
               <h2 className="celebration__heading">{celebration.heading}</h2>
-              <p className="celebration__body">{celebration.body}</p>
+              {celebration.body.map((text, i) => (
+                <p
+                  className={`celebration__body${i === celebration.body.length - 1 ? ' celebration__body--last' : ''}`}
+                  key={i}
+                  style={{ '--i': i }}
+                >
+                  {text}
+                </p>
+              ))}
               <p className="celebration__note">{celebration.note}</p>
             </div>
           )}

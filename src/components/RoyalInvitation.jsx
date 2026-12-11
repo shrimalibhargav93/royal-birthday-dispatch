@@ -1,6 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { screens, invitation } from '../data/birthdayContent'
 import { prefersReducedMotion } from '../utils/prefersReducedMotion'
+import {
+  READING_MS,
+  REDUCED_SETTLE_MS,
+  SETTLE_MS,
+  VELVET_CLEAR_MS,
+  timingVars,
+} from '../utils/invitationTiming'
 import Crown from './Crown'
 import Ornament from './Ornament'
 import LetterSheet from './LetterSheet'
@@ -10,9 +17,15 @@ import './RoyalInvitation.css'
 
 // The opening animation takes about 1.5s (see RoyalInvitation.css): the seal cracks, the
 // flap opens, the letter slides out, the envelope falls away and the letter comes forward
-// to the middle of the screen. We move on a beat after it settles.
-// Tapping again while it plays skips straight ahead.
-const OPEN_DELAY_MS = 1650
+// to the middle of the screen. Then it stays there, under the lamplight, long enough to be
+// read (READING_MS), before the velvet clears and the next screen arrives.
+//
+// All the durations live in utils/invitationTiming.js, which also hands them to the CSS.
+// Tapping again at any point skips straight ahead.
+//
+// data-state:  closed -> opening (tap) -> leaving (reading is over, velvet clears) -> next screen
+// The reading count only runs while the page is visible: it stops when the tab or the
+// browser is hidden and carries on from where it was.
 
 // While the flap is open it reaches well above the envelope: about this fraction of the
 // envelope's height. The whole arrangement settles downwards as it opens (like the camera
@@ -22,7 +35,9 @@ const DOLLY_MARGIN_PX = 16
 
 export default function RoyalInvitation({ onNext }) {
   const screen = screens.find((s) => s.id === 'invitation')
-  const [opening, setOpening] = useState(false)
+  // 'closed' | 'opening' | 'leaving'
+  const [phase, setPhase] = useState('closed')
+  const opening = phase !== 'closed'
   const timer = useRef(null)
   const advanced = useRef(false)
   const rootRef = useRef(null)
@@ -37,14 +52,66 @@ export default function RoyalInvitation({ onNext }) {
   const titleMain = words.pop()
   const titleLead = words.join(' ')
 
-  // If the screen goes away mid-animation, make sure the timer can't fire later.
-  useEffect(() => () => clearTimeout(timer.current), [])
+  // The pausable countdown used for the reading pause and the velvet clearing after it.
+  // { id: timeout id (0 when stopped), left: ms still to wait, at: when it last started, fn }
+  const clock = useRef({ id: 0, left: 0, at: 0, fn: null })
+
+  const startClock = () => {
+    const c = clock.current
+    if (!c.fn || c.id || document.visibilityState === 'hidden') return
+    c.at = performance.now()
+    c.id = setTimeout(() => {
+      const fn = c.fn
+      c.fn = null
+      c.id = 0
+      fn()
+    }, c.left)
+  }
+  const stopClock = () => {
+    const c = clock.current
+    if (!c.id) return
+    clearTimeout(c.id)
+    c.id = 0
+    c.left = Math.max(0, c.left - (performance.now() - c.at))
+  }
+  const armClock = (ms, fn) => {
+    stopClock()
+    clock.current = { id: 0, left: ms, at: 0, fn }
+    startClock() // (does nothing while hidden: it starts when the page is next visible)
+  }
+
+  // Hidden tab -> stop counting; visible again -> carry on with what was left.
+  useEffect(() => {
+    const onVisibility = () => (document.visibilityState === 'hidden' ? stopClock() : startClock())
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  // If the screen goes away mid-animation, make sure no timer can fire later.
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      clearTimeout(clock.current.id)
+      clock.current.fn = null
+    },
+    [],
+  )
 
   const advance = () => {
     if (advanced.current) return // never move on twice
     advanced.current = true
     clearTimeout(timer.current)
+    clearTimeout(clock.current.id)
+    clock.current.fn = null
     onNext()
+  }
+
+  // The letter has settled: read it. Then the velvet clears, then the next screen.
+  const beginReading = () => {
+    armClock(READING_MS, () => {
+      setPhase('leaving')
+      armClock(VELVET_CLEAR_MS, advance)
+    })
   }
 
   // The letter is drawn at the size it will END at (a little larger than the envelope's
@@ -126,25 +193,25 @@ export default function RoyalInvitation({ onNext }) {
       advance() // second tap: skip the rest of the animation
       return
     }
-    if (prefersReducedMotion()) {
-      advance() // no animation requested: go straight to the next screen
-      return
-    }
+    const reduced = prefersReducedMotion()
+    // With reduced motion the letter does not travel: it simply is where the trip would
+    // have ended (the animations have no duration, see the end of RoyalInvitation.css),
+    // so the same measurements are used. The reading pause is the same as ever.
     planLetterFlight()
-    setOpening(true)
-    timer.current = setTimeout(advance, OPEN_DELAY_MS)
+    setPhase('opening')
+    timer.current = setTimeout(beginReading, reduced ? REDUCED_SETTLE_MS : SETTLE_MS)
   }
 
   return (
     <>
     {/* Velvet backdrop. A sibling of the section (not inside it) because the section's
         enter animation would otherwise stop it covering the whole window. */}
-    <div className="invitation-velvet" data-state={opening ? 'opening' : 'closed'} aria-hidden="true">
+    <div className="invitation-velvet" data-state={phase} style={timingVars} aria-hidden="true">
       <div className="invitation-velvet__cloth" />
       {/* Lamplight that gathers on the letter as it comes forward */}
       <div className="invitation-velvet__spot" />
     </div>
-    <section className="invitation screen-enter" data-state={opening ? 'opening' : 'closed'} ref={rootRef}>
+    <section className="invitation screen-enter" data-state={phase} style={timingVars} ref={rootRef}>
       {/* A fine gold frame around the whole screen, like a printed border */}
       <div className="invitation__frame" aria-hidden="true" ref={frameRef}>
         <i />

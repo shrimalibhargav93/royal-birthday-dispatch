@@ -1,5 +1,9 @@
 /* Only transform and opacity are animated, so it stays smooth on mid-range phones. */
 
+:root {
+  --ease-settle: cubic-bezier(0.25, 0.6, 0.3, 1); /* a softer landing than --ease, for screen changes */
+}
+
 @keyframes screen-enter {
   from {
     opacity: 0;
@@ -24,6 +28,134 @@
   animation: screen-enter var(--dur-screen) var(--ease) both;
 }
 
+/* ---------- Moving between screens (durations come from utils/navTiming.js) ----------
+   Leave: the screen fades and lifts 10px in the direction she is travelling.
+   Enter: the next one fades in and rises from 16px (forward) or settles from 16px above (back).
+   Only opacity and transform move, plus one soft light behind the arriving screen. */
+@keyframes nav-leave-fwd {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes nav-leave-back {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes nav-enter-fwd {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes nav-enter-back {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+/* Retuned (no View Transitions) versions: the screen never goes fully blank (it dims to 12%
+   rather than 0), the offsets are smaller, and the arrival settles on a softer curve. Screen 1
+   keeps the original keyframes above, so its arrival is exactly as before. */
+@keyframes nav2-leave-fwd {
+  to {
+    opacity: 0.12;
+    transform: translateY(-8px);
+  }
+}
+@keyframes nav2-leave-back {
+  to {
+    opacity: 0.12;
+    transform: translateY(8px);
+  }
+}
+@keyframes nav2-enter-fwd {
+  from {
+    opacity: 0.12;
+    transform: translateY(14px);
+  }
+}
+@keyframes nav2-enter-back {
+  from {
+    opacity: 0.12;
+    transform: translateY(-14px);
+  }
+}
+@keyframes nav-bloom {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes nav-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Screens that arrive in two steps start their inner stagger a little later, so it plays once the
+   screen is visible instead of finishing underneath the fade. */
+.app-main[data-moved] {
+  --stagger-base: 140ms;
+}
+
+/* the enter stays on after it has finished (its end state is the resting state), so moving to
+   'idle' does not restart anything */
+.app-main[data-moved] > .screen-enter {
+  animation: nav-enter-fwd var(--nav-enter) var(--ease) both;
+}
+.app-main[data-moved][data-dir='back'] > .screen-enter {
+  animation-name: nav-enter-back;
+}
+/* (not for reduced motion, which keeps its plain fade: see the reduced-motion block below) */
+@media (prefers-reduced-motion: no-preference) {
+  .app-main[data-moved]:not([data-first]) > .screen-enter {
+    animation: nav2-enter-fwd var(--nav-enter) var(--ease-settle) both;
+  }
+  .app-main[data-moved][data-dir='back']:not([data-first]) > .screen-enter {
+    animation-name: nav2-enter-back;
+  }
+}
+.app-main[data-phase='leave'] > .screen-enter {
+  animation: nav2-leave-fwd var(--nav-leave) cubic-bezier(0.4, 0, 1, 1) both;
+}
+.app-main[data-phase='leave'][data-dir='back'] > .screen-enter {
+  animation-name: nav2-leave-back;
+}
+/* When the move was made with a view transition, the browser does the arriving; the screen's own
+   enter animation stays off for good (it must not come back when the transition ends). */
+html .app-main[data-entry='vt'][data-moved][data-dir] > .screen-enter {
+  animation: none;
+}
+
+/* a soft warm light that rises behind the arriving screen and is gone again */
+.app-main[data-phase='enter']::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 56vh;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(216, 189, 131, 0.1), transparent);
+  animation: nav-bloom var(--nav-bloom) ease-out both;
+}
+
+/* the sticky bar's label fades when it changes; the bar fades out when the next screen has none */
+.btn__label {
+  display: inline-block;
+  animation: screen-fade 200ms ease-out both;
+}
+.app-footer--leaving {
+  animation: nav-fade-out var(--nav-leave) ease-in both;
+}
+
 /* Reduced motion: no movement anywhere. Screens still fade in gently.
    Every animation added later is covered by the blanket rule below. */
 @media (prefers-reduced-motion: reduce) {
@@ -36,8 +168,153 @@
     scroll-behavior: auto !important;
   }
 
-  .screen-enter {
+  .screen-enter,
+  .app-main[data-moved] > .screen-enter,
+  .app-main[data-moved][data-dir='back'] > .screen-enter {
     animation-name: screen-fade;
-    animation-duration: var(--dur-base) !important;
+    animation-duration: var(--nav-reduced, 200ms) !important;
+  }
+  .app-main[data-phase='enter']::before,
+  .btn__label,
+  .app-footer--leaving {
+    animation: none !important;
+  }
+}
+
+
+/* ---------- Moving between screens with a View Transition ----------
+   Where the browser supports it (see App.jsx), the old screen stays on show while it lifts and
+   fades, and the new one rises into place at the same time, so the page is never empty.
+   Forward lifts the old screen up and raises the new one from below; back is the mirror image.
+   The header and footer are their own layers, so they stay put instead of dissolving with the
+   content. Only opacity and transform are animated. App.jsx sets html[data-nav] for the
+   duration of the move and takes it off afterwards. */
+html[data-nav] .app-header {
+  view-transition-name: chrome-top;
+}
+html[data-nav] .app-footer {
+  view-transition-name: chrome-bottom;
+}
+/* the footer's words are a layer of their own, so the bar itself does not ghost: the old words
+   leave first, the new ones arrive just after, and they are never on screen together */
+html[data-nav] .app-footer .btn__label {
+  view-transition-name: footer-label;
+}
+.app-footer .btn__label {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+::view-transition {
+  background: var(--bg); /* any dip in the cross-fade goes to the page's own colour */
+}
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-fill-mode: both;
+  /* The browser needs 50 to 80ms to get the new screen ready before anything can move. Starting
+     both layers a little way in means the first frame already shows movement, not a pause. */
+  animation-delay: -30ms;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation-name: vt-out-fwd;
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+}
+::view-transition-new(root) {
+  animation-name: vt-in-fwd;
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+html[data-nav='back']::view-transition-old(root) {
+  animation-name: vt-out-back;
+}
+html[data-nav='back']::view-transition-new(root) {
+  animation-name: vt-in-back;
+}
+@keyframes vt-out-fwd {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes vt-out-back {
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes vt-in-fwd {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes vt-in-back {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+/* header and footer: slide to wherever they go next, no cross-fade of their contents */
+::view-transition-group(chrome-top),
+::view-transition-group(chrome-bottom) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(chrome-bottom),
+::view-transition-new(chrome-bottom),
+::view-transition-old(chrome-top),
+::view-transition-new(chrome-top) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* the old bar stays whole underneath while the new one fades in over it (the two are the same
+   shape, so nothing shows); a bar with no partner (Screen 6 has no footer) fades in or out alone */
+::view-transition-new(chrome-bottom),
+::view-transition-new(chrome-top) {
+  animation: vt-fade-in 160ms ease-out both;
+}
+::view-transition-old(chrome-bottom):only-child {
+  animation: vt-fade-out 180ms ease-in both;
+}
+::view-transition-new(chrome-bottom):only-child {
+  animation: vt-fade-in 220ms ease-out 100ms both;
+}
+::view-transition-group(footer-label) {
+  animation: none;
+}
+::view-transition-old(footer-label),
+::view-transition-new(footer-label) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(footer-label) {
+  animation: vt-fade-out 90ms ease-in both;
+}
+::view-transition-new(footer-label) {
+  animation: vt-fade-in 150ms ease-out 80ms both;
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* App.jsx does not start a view transition for reduced motion; this is only a safety net */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

@@ -43,10 +43,11 @@
   opacity: 0.55;
 }
 
-/* As the letter comes forward the velvet clears, so the next screen (which has a plain
-   background) arrives without a sudden change behind it */
-.invitation-velvet[data-state='opening'] {
-  animation: velvet-clear 440ms ease-in-out 1280ms forwards;
+/* The velvet stays while the letter is read. At the very end (data-state='leaving') it
+   clears, so the next screen (which has a plain background) arrives without a sudden
+   change behind it. Its duration comes from utils/invitationTiming.js. */
+.invitation-velvet[data-state='leaving'] {
+  animation: velvet-clear var(--velvet-clear-dur, 440ms) ease-in-out forwards;
 }
 
 /* Lamplight: the letter comes forward into a warm pool of light while the edges of the
@@ -61,8 +62,9 @@
     radial-gradient(ellipse 88% 66% at 50% 47%, transparent 32%, rgba(14, 6, 10, 0.6) 100%);
 }
 
-.invitation-velvet[data-state='opening'] .invitation-velvet__spot {
-  animation: spot-in 700ms ease-out 760ms forwards;
+.invitation-velvet[data-state='opening'] .invitation-velvet__spot,
+.invitation-velvet[data-state='leaving'] .invitation-velvet__spot {
+  animation: spot-in var(--spot-dur, 700ms) ease-out var(--spot-delay, 760ms) forwards;
 }
 
 @keyframes spot-in {
@@ -560,7 +562,7 @@
 }
 
 /* ---------- Opening ----------
-   Everything below is timed from the tap (ms). RoyalInvitation.jsx moves on at 1650.
+   Everything below is timed from the tap (ms). RoyalInvitation.jsx moves on once the reading pause is over.
 
    100 to 620     the whole arrangement settles ~44px lower, so the open flap clears the
                   letterhead
@@ -576,13 +578,16 @@
                   screen, grows to its full size and settles almost level
    880 to 1300    the page's own crest and letterhead dim to a third, so the letter's
                   letterhead is the one you read
-   1650           next screen
+   1460           the letter has settled. The reading pause starts here (READING_MS in
+                  utils/invitationTiming.js, about six seconds, counted only while the
+                  page is visible), with the velvet and the lamplight still in place
+   after that     the velvet clears (440ms), then the next screen
 
    The numbers the letter needs for its trip (--lx --ly --lr) and the distance the
    envelope falls (--drop) are measured by RoyalInvitation.jsx when it is tapped. The
    values after the commas are sensible fallbacks. */
 
-.invitation[data-state='opening'] .invitation__stage {
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__stage {
   animation: stage-dolly 520ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
 }
 
@@ -592,46 +597,46 @@
   }
 }
 
-.invitation[data-state='opening'] .envelope__flap {
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__flap {
   animation:
     flap-open 550ms cubic-bezier(0.4, 0.05, 0.25, 1) 150ms both,
     flap-layer 1ms steps(1, end) 400ms forwards,
     drop-away-move 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
 }
 
-.invitation[data-state='opening'] .envelope__flap-face {
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__flap-face {
   animation: fade-away 420ms linear 700ms forwards;
 }
 
-.invitation[data-state='opening'] .envelope__letter {
-  animation: letter-flight 1130ms linear 330ms both;
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__letter {
+  animation: letter-flight var(--flight-dur, 1130ms) linear var(--flight-delay, 330ms) both;
   will-change: transform;
 }
 
-.invitation[data-state='opening'] .envelope__letter-shadow {
-  animation: letter-shadow-flight 1130ms linear 330ms both;
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__letter-shadow {
+  animation: letter-shadow-flight var(--flight-dur, 1130ms) linear var(--flight-delay, 330ms) both;
   will-change: transform, opacity;
 }
 
-.invitation[data-state='opening'] .envelope__lining,
-.invitation[data-state='opening'] .envelope__pocket,
-.invitation[data-state='opening'] .envelope__panel,
-.invitation[data-state='opening'] .envelope__rim,
-.invitation[data-state='opening'] .envelope__for,
-.invitation[data-state='opening'] .botanicals {
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__lining,
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__pocket,
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__panel,
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__rim,
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__for,
+.invitation:is([data-state='opening'], [data-state='leaving']) .botanicals {
   animation: drop-away 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
 }
 
 /* The lower half of the seal is stuck to the paper, so it falls with the envelope */
-.invitation[data-state='opening'] .envelope__seal {
+.invitation:is([data-state='opening'], [data-state='leaving']) .envelope__seal {
   animation: seal-drop-away 420ms cubic-bezier(0.5, 0, 0.8, 0.5) 700ms forwards;
 }
 
-.invitation[data-state='opening'] .invitation__stage::after {
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__stage::after {
   animation: fade-away 420ms linear 700ms forwards;
 }
 
-.invitation[data-state='opening'] .invitation__letterhead {
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__letterhead {
   animation: letterhead-dim 420ms ease-in-out 880ms forwards;
 }
 
@@ -641,10 +646,10 @@
   }
 }
 
-.invitation[data-state='opening'] .invitation__title,
-.invitation[data-state='opening'] .invitation__ornament,
-.invitation[data-state='opening'] .invitation__teaser,
-.invitation[data-state='opening'] .invitation__cta {
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__title,
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__ornament,
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__teaser,
+.invitation:is([data-state='opening'], [data-state='leaving']) .invitation__cta {
   animation: text-away 300ms ease-in 180ms forwards;
 }
 
@@ -776,5 +781,21 @@
   to {
     opacity: 0;
     translate: 0 10px;
+  }
+}
+
+/* ---------- Reduced motion ----------
+   The global rule (styles/animations.css) shortens every animation to nothing, but leaves
+   their delays. Without this the opening would still happen as a string of sudden jumps over
+   the first second. Here the letter simply is where it ends up, at once, and the reading
+   pause below it is unchanged. */
+@media (prefers-reduced-motion: reduce) {
+  .invitation:is([data-state='opening'], [data-state='leaving']),
+  .invitation:is([data-state='opening'], [data-state='leaving']) *,
+  .invitation:is([data-state='opening'], [data-state='leaving']) *::before,
+  .invitation:is([data-state='opening'], [data-state='leaving']) *::after,
+  .invitation-velvet:is([data-state='opening'], [data-state='leaving']),
+  .invitation-velvet:is([data-state='opening'], [data-state='leaving']) * {
+    animation-delay: 0s !important;
   }
 }

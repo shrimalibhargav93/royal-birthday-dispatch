@@ -37,9 +37,24 @@
   content: '';
   position: absolute;
   inset: 6px;
-  border: 1px solid color-mix(in srgb, var(--gold-deep) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal) 50%, var(--gold-deep));
   border-radius: 2px;
   pointer-events: none;
+}
+
+/* Engraved bands along the top and foot of the certificate, inside the inner border */
+.wish__band {
+  position: absolute;
+  left: 40px;
+  width: calc(100% - 80px);
+  height: 9px;
+  pointer-events: none;
+}
+.wish__band--top {
+  top: 11px;
+}
+.wish__band--bottom {
+  bottom: 11px;
 }
 
 .wish__sheet :focus-visible {
@@ -98,8 +113,25 @@
 }
 
 .wish__rule {
-  margin: var(--space-4) auto;
-  color: var(--gold-deep);
+  display: block;
+  width: min(260px, 100%);
+  height: auto;
+  margin: var(--space-3) auto;
+  overflow: visible;
+}
+
+/* The label is a silk banner with swallow-tailed ends */
+.wish__ribbon {
+  position: relative;
+  display: inline-block;
+  padding: 7px 26px 6px;
+  background: linear-gradient(180deg, var(--berry), #6b2542);
+  color: var(--champagne);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+}
+.wish__ribbon span {
+  display: block;
 }
 
 /* ---------- Writing ---------- */
@@ -227,13 +259,23 @@
   position: relative;
   width: 132px;
   height: 132px;
-  margin: var(--space-4) auto var(--space-3);
+  margin: var(--space-4) auto 54px;
   filter: drop-shadow(0 3px 4px rgba(84, 43, 57, 0.35));
 }
 
 .wish__rim {
   position: absolute;
   inset: 0;
+}
+
+/* Two silk tails hanging from behind the seal */
+.wish__tails {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 132px;
+  height: 176px;
+  overflow: visible;
 }
 
 /* the burgundy face of the seal; the mark's glow is kept inside it */

@@ -19,14 +19,14 @@ const star = (cx, cy, R, k = 0.16) =>
 
 /* ---------- Bunting ---------- */
 
-const FLAG_COLOURS = ['#7a3d52', '#F5EBDD', '#A77B7E', '#D8BD83', '#7a3d52', '#F5EBDD', '#A77B7E', '#D8BD83', '#7a3d52']
+const FLAG_COLOURS = ['#7a3d52', '#F5EBDD', '#A77B7E', '#D8BD83', '#157a80', '#F5EBDD', '#A77B7E', '#D8BD83', '#7a3d52']
 const SWAG = { p0: [-6, 8], p1: [180, 46], p2: [366, 8] } // the string: one curve, drawn once
 
 const flags = FLAG_COLOURS.map((fill, i) => {
   const t = 0.07 + (i * 0.86) / (FLAG_COLOURS.length - 1)
   const at = (k) => (1 - t) ** 2 * SWAG.p0[k] + 2 * (1 - t) * t * SWAG.p1[k] + t * t * SWAG.p2[k]
   const slope = (k) => 2 * (1 - t) * (SWAG.p1[k] - SWAG.p0[k]) + 2 * t * (SWAG.p2[k] - SWAG.p1[k])
-  const dark = fill === '#7a3d52'
+  const dark = fill === '#7a3d52' || fill === '#157a80'
   return {
     fill,
     dark,

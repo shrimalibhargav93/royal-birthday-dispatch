@@ -133,9 +133,10 @@
 /* ---------- The writing ---------- */
 
 .announcement__crest {
-  width: calc(24 * var(--u));
+  width: calc(80 * var(--u));
   height: auto;
-  color: var(--gold-deep);
+  margin-top: calc(-6 * var(--u));
+  overflow: visible;
 }
 
 /* The heading (h1) is the sheet's small printed label */
@@ -163,44 +164,25 @@
   text-wrap: balance;
 }
 
-/* "15" and "January": the free space on a tall sheet is shared above and below this block */
+/* The date medallion: the free space on a tall sheet is shared above and below it. The
+   laurel at its foot tucks in behind the statement, which keeps the sheet compact. */
 .announcement__date {
-  margin-block: auto;
-}
-
-.announcement__day {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-  font-size: calc(102 * var(--u-day));
-  line-height: calc(70 * var(--u));
-  letter-spacing: -0.01em;
-}
-
-.announcement__month {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: calc(14 * var(--u));
-  margin-top: calc(13 * var(--u));
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: calc(17 * var(--u-month));
-  line-height: calc(22 * var(--u));
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-  text-transform: uppercase;
+  margin-block: auto calc(-22 * var(--u));
+  line-height: 0;
 }
-.announcement__month::before,
-.announcement__month::after {
-  content: '';
-  width: calc(32 * var(--u));
-  height: 1px;
-  background: var(--gold-deep);
+
+.announcement__medallion {
+  display: block;
+  width: calc(146 * var(--u));
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(var(--ink), 0.28));
 }
 
 .announcement__statement {
+  position: relative;
   margin-top: calc(12.5 * var(--u));
   max-width: calc(250 * var(--u));
   font-family: var(--font-display);
@@ -210,8 +192,16 @@
   text-wrap: balance;
 }
 
+.announcement__vine {
+  display: block;
+  width: calc(238 * var(--u));
+  height: auto;
+  margin-top: calc(4 * var(--u));
+  overflow: visible;
+}
+
 .announcement__note {
-  margin-top: calc(12.5 * var(--u));
+  margin-top: calc(4 * var(--u));
   font-family: var(--font-body);
   font-size: calc(14 * var(--u-small));
   line-height: calc(20 * var(--u));
@@ -229,6 +219,105 @@
   font-weight: 500;
   font-size: calc(18 * var(--u-aside));
   line-height: calc(22 * var(--u));
+}
+
+/* ---------- Shorter phones ----------
+   A compact version for screens under about 780px tall: a smaller crest and medallion, and
+   the botanical divider leaves the page, so the sheet still sits between the header and
+   the button without the page having to scroll. */
+@media (max-height: 780px) {
+  .announcement__sheet {
+    padding-top: calc(20 * var(--u));
+    padding-bottom: calc(40 * var(--u));
+  }
+  .announcement__crest {
+    width: calc(64 * var(--u));
+    margin-top: calc(-4 * var(--u));
+  }
+  .announcement__label {
+    margin-top: calc(4 * var(--u));
+  }
+  .announcement__intro {
+    margin-top: calc(8 * var(--u));
+    margin-bottom: calc(4 * var(--u));
+  }
+  .announcement__medallion {
+    width: calc(134 * var(--u));
+  }
+  .announcement__date {
+    margin-bottom: calc(-20 * var(--u));
+  }
+  .announcement__statement {
+    margin-top: calc(10 * var(--u));
+  }
+  .announcement__vine {
+    display: none;
+  }
+  .announcement__note {
+    margin-top: calc(10 * var(--u));
+  }
+  .announcement__aside {
+    margin-top: calc(11 * var(--u));
+  }
+}
+
+/* ---------- The posies ----------
+   Carnations and baby's breath tucked into the lower corners, overlapping the sheet's edge a
+   little (the app's side gutter is 20px, so 12px of overhang never reaches the screen edge).
+   They sit under the seal and clear of the writing, which is centred. */
+.announcement__posy {
+  position: absolute !important;
+  z-index: 1;
+  bottom: calc(-17 * var(--u));
+  width: calc(66 * var(--u));
+  height: calc(56 * var(--u));
+  pointer-events: none;
+}
+.announcement__posy--l {
+  left: -12px;
+}
+.announcement__posy--r {
+  right: -12px;
+}
+.announcement__posy img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(1px 2px 2px rgba(var(--ink), 0.32));
+  user-select: none;
+}
+.posy__gyp {
+  width: 96%;
+  left: 2%;
+  bottom: 14%;
+  opacity: 0.95;
+}
+.announcement__posy--r .posy__gyp {
+  scale: -1 1;
+}
+.posy__bloom {
+  width: 58%;
+  bottom: 0;
+}
+.announcement__posy--l .posy__bloom--a {
+  left: 6%;
+  rotate: -14deg;
+}
+.announcement__posy--l .posy__bloom--b {
+  width: 40%;
+  left: 46%;
+  bottom: 12%;
+  rotate: 18deg;
+}
+.announcement__posy--r .posy__bloom--a {
+  right: 8%;
+  rotate: 12deg;
+}
+.posy__petal {
+  width: 15%;
+  left: 52%;
+  bottom: -4%;
+  rotate: 30deg;
 }
 
 /* ---------- The seal ---------- */
@@ -249,19 +338,22 @@
 
 .announcement__sheet > p,
 .announcement__sheet > .announcement__crest,
-.announcement__feather {
+.announcement__sheet > .announcement__vine,
+.announcement__feather,
+.announcement__posy {
   animation: announce-fade 420ms var(--ease) both;
 }
-.announcement__label { animation-delay: 80ms !important; }
-.announcement__intro { animation-delay: 160ms !important; }
-.announcement__date { animation-delay: 260ms !important; }
-.announcement__statement { animation-delay: 380ms !important; }
-.announcement__note { animation-delay: 460ms !important; }
-.announcement__aside { animation-delay: 540ms !important; }
-.announcement__feather { animation-delay: 120ms !important; }
+.announcement__label { animation-delay: calc(var(--stagger-base, 0ms) + 80ms) !important; }
+.announcement__intro { animation-delay: calc(var(--stagger-base, 0ms) + 160ms) !important; }
+.announcement__date { animation-delay: calc(var(--stagger-base, 0ms) + 260ms) !important; }
+.announcement__statement { animation-delay: calc(var(--stagger-base, 0ms) + 380ms) !important; }
+.announcement__note { animation-delay: calc(var(--stagger-base, 0ms) + 460ms) !important; }
+.announcement__aside { animation-delay: calc(var(--stagger-base, 0ms) + 540ms) !important; }
+.announcement__feather { animation-delay: calc(var(--stagger-base, 0ms) + 120ms) !important; }
+.announcement__posy { animation-delay: calc(var(--stagger-base, 0ms) + 520ms) !important; }
 
 .announcement__seal {
-  animation: announce-seal 480ms var(--ease) 600ms both;
+  animation: announce-seal 480ms var(--ease) calc(var(--stagger-base, 0ms) + 600ms) both;
 }
 
 @keyframes announce-fade {
@@ -290,6 +382,7 @@
 @media (prefers-reduced-motion: reduce) {
   .announcement__sheet *,
   .announcement__feather,
+  .announcement__posy,
   .announcement__seal {
     animation-delay: 0s !important;
   }

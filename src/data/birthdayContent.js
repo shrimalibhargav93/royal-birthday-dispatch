@@ -55,6 +55,22 @@ export const gazette = {
       { label: 'Soundtrack', lead: 'Always on.', text: 'Whether it\u2019s playing from a speaker or her phone.' },
       { label: 'Hobby', lead: 'Fun.', text: 'If a plan has none, she fixes the plan.' },
     ],
+    // Two standing appointments, shown after the Hobby row under their own divider
+    appointments: {
+      label: 'Standing Appointments',
+      items: [
+        {
+          who: 'Her Ladyship',
+          role: 'Administrative Affairs',
+          text: 'The teacher supplied the absent numbers; Her Ladyship entered them in the class register. On occasion, she took attendance herself.',
+        },
+        {
+          who: 'The Chief Observer',
+          role: 'Quality Control',
+          text: 'Answer keys were entrusted to the Chief Observer, first to check for mistakes and then to grade classmates\u2019 answer sheets. The Office considers this a rather significant responsibility, and is still slightly surprised nobody objected.',
+        },
+      ],
+    },
     factCheck: {
       label: 'From the Fact-Check Desk',
       quote: 'Her Ladyship can be the smartest person in the room, until someone asks her where a city is.',
@@ -177,7 +193,13 @@ export const celebration = {
   relit: 'The candles are lit again.', // announced to screen readers only, after a replay
 
   heading: 'Happy Birthday, Milady.',
-  body: 'May today be full of cake, good stories and exactly the right amount of fun. Her Ladyship has made a lot of ordinary days more interesting. Today, the day returns the favour.',
+  // Four short paragraphs, shown one under the other
+  body: [
+    'I hope today spoils you a little: your favourite songs, far too much cake, plenty of laughter, and people making a fuss over you (as if you ever needed help with that).',
+    'You have a way of bringing life into a room. You\u2019re wonderfully bold, occasionally unpredictable, and honestly, rather difficult not to adore.',
+    'I hope this year brings you countless reasons to smile, new places to explore, spontaneous adventures, and people who make you feel as special as you are.',
+    'And, selfishly, I hope I get to be part of a few more of those moments.',
+  ],
   note: 'The Office has noted the wish, and will not ask what it was.',
 }
 

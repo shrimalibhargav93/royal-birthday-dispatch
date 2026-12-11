@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { privileges } from '../data/birthdayContent'
 import { prefersReducedMotion } from '../utils/prefersReducedMotion'
-import Ornament from './Ornament'
+import { Guilloche, Vine } from './Ornaments'
 import ObserverMark from './ObserverMark'
 import './WishPass.css'
 
@@ -48,6 +48,8 @@ function Corner({ className }) {
       <path d="M2 28 V12 C2 6.5 6.5 2 12 2 H28" fill="none" stroke="currentColor" strokeWidth="1" />
       <path d="M7 24 V13 C7 9.7 9.7 7 13 7 H24" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.7" />
       <path d="M6 2.8 L9 6 L6 9.2 L3 6 Z" fill="currentColor" />
+      <path d="M13.5 13.5c4-1 6.5-3.6 7.6-8-4 1.2-6.6 3.8-7.6 8Z" fill="var(--green)" stroke="none" />
+      <path d="M13.5 13.5c1-4 3.6-6.6 8-7.6-1.2 4-3.8 6.6-8 7.6Z" fill="var(--green-deep)" stroke="none" opacity=".8" />
     </svg>
   )
 }
@@ -110,6 +112,7 @@ function SealRim({ id }) {
         </linearGradient>
       </defs>
       <path d={scallopPath} fill={`url(#${id}-gold)`} stroke="#8d7140" strokeWidth="0.6" strokeLinejoin="round" />
+      <circle cx="66" cy="66" r="56.4" fill="none" stroke="var(--teal)" strokeWidth="1.8" />
       <circle cx="66" cy="66" r="55" fill="none" stroke="#fbf0cf" strokeWidth="0.8" opacity="0.7" />
       <circle cx="66" cy="66" r="52" fill={`url(#${id}-gold-rev)`} />
       <circle cx="66" cy="66" r="50" fill="none" stroke="#8d7140" strokeWidth="0.7" opacity="0.8" />
@@ -131,13 +134,18 @@ export default function WishPass() {
         <Corner className="wish__corner--bl" />
         <Corner className="wish__corner--br" />
 
+        <Guilloche className="wish__band wish__band--top" color="var(--gold-deep)" opacity={0.5} />
+        <Guilloche className="wish__band wish__band--bottom" color="var(--gold-deep)" opacity={0.5} />
+
         <Sky />
-        <p className="wish__label">{wish.label}</p>
+        <p className="wish__label wish__ribbon">
+          <span>{wish.label}</span>
+        </p>
         <h2 id="wish-heading" className="wish__heading">
           {wish.heading}
         </h2>
         <p className="wish__opening">{wish.opening}</p>
-        <Ornament className="wish__rule" />
+        <Vine className="wish__rule" w={260} h={32} petal="var(--berry)" petalHi="var(--berry-hi)" small="var(--blush)" />
 
         <p className="wish__text">{wish.body}</p>
 
@@ -154,6 +162,12 @@ export default function WishPass() {
         <div className="wish__foot">
           <p className="wish__validity">{wish.validity}</p>
           <div ref={sealRef} className={`wish__seal is-${sealState}`} aria-hidden="true">
+            <svg className="wish__tails" viewBox="0 0 132 176" aria-hidden="true" focusable="false">
+              <path d="M52 100L34 168l16-9 10 13 10-66Z" fill="var(--berry-deep)" />
+              <path d="M80 100l18 68-16-9-10 13-10-66Z" fill="var(--berry)" />
+              <path d="M52 100L34 168l16-9" fill="none" stroke="var(--berry-hi)" strokeWidth=".8" opacity=".7" />
+              <path d="M80 100l18 68-16-9" fill="none" stroke="var(--berry-hi)" strokeWidth=".8" opacity=".7" />
+            </svg>
             <SealRim id={sealId} />
             <div className="wish__face">
               <ObserverMark className="wish__mark" />
